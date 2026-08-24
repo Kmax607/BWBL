@@ -7,343 +7,265 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="bwbl-2022.png">
 
-<style>
-    :root{
-        --navy:#0b2e59;
-        --red:#ff0604;
-        --green:#27ae60;
-        --light:#f4f6f8;
-        --card:#ffffff;
-        --border:#d9dee5;
-    }
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1009184751283570"
+        crossorigin="anonymous"></script>
 
+<style>
     body{
         margin:0;
-        background:var(--light);
-        font-family:Arial, Helvetica, sans-serif;
+        background:#f4f6f8;
+        font-family:Arial,Helvetica,sans-serif;
         color:#222;
     }
 
     main{
         max-width:1050px;
-        margin:35px auto 60px;
-        padding:0 18px;
+        margin:40px auto 60px;
+        padding:0 20px;
     }
 
-    .grid-title{
+    h1{
         text-align:center;
-        color:var(--navy);
-        font-size:42px;
-        font-weight:900;
-        letter-spacing:1px;
-        margin:25px 0 4px;
+        color:#0b2e59;
+        margin:0 0 6px;
+        font-size:2.5rem;
     }
 
-    .grid-subtitle{
+    .subtitle{
         text-align:center;
         color:#666;
         margin:0 0 28px;
-        font-size:17px;
+        font-size:1.05rem;
     }
 
-    .grid-info{
+    .status{
+        text-align:center;
+        margin:15px 0 25px;
+        color:#666;
+        min-height:24px;
+    }
+
+    .score-row{
         display:flex;
         justify-content:center;
-        gap:18px;
-        flex-wrap:wrap;
+        gap:20px;
         margin-bottom:25px;
+        flex-wrap:wrap;
     }
 
-    .info-box{
-        background:white;
+    .score-box{
+        background:#fff;
         border-radius:12px;
-        padding:12px 20px;
-        box-shadow:0 3px 10px rgba(0,0,0,.09);
+        padding:12px 24px;
+        min-width:120px;
         text-align:center;
-        min-width:125px;
+        box-shadow:0 3px 10px rgba(0,0,0,.10);
     }
 
-    .info-label{
+    .score-label{
+        font-size:12px;
         color:#777;
-        font-size:13px;
-        margin-bottom:3px;
+        text-transform:uppercase;
+        letter-spacing:.6px;
     }
 
-    .info-value{
-        color:var(--navy);
-        font-size:25px;
-        font-weight:800;
+    .score-value{
+        color:#0b2e59;
+        font-size:28px;
+        font-weight:bold;
+        margin-top:3px;
     }
 
     .grid-wrap{
-        background:white;
-        padding:18px;
-        border-radius:18px;
-        box-shadow:0 4px 15px rgba(0,0,0,.11);
         overflow-x:auto;
+        padding:8px 4px 15px;
     }
 
     .grid{
-        width:100%;
-        min-width:650px;
         display:grid;
-        grid-template-columns:repeat(3,1fr);
+        grid-template-columns:repeat(3,minmax(170px,1fr));
         gap:8px;
+        min-width:650px;
+        max-width:900px;
+        margin:0 auto;
     }
 
     .category{
-        min-height:86px;
-        border:2px solid var(--navy);
-        border-radius:11px;
-        background:#f8fafc;
+        min-height:95px;
+        background:#0b2e59;
+        color:#fff;
+        border-radius:10px;
         display:flex;
         align-items:center;
         justify-content:center;
         text-align:center;
-        padding:10px;
+        padding:12px;
         box-sizing:border-box;
+        font-weight:bold;
         font-size:15px;
-        font-weight:800;
-        color:var(--navy);
-    }
-
-    .category.stat{
-        background:#eef4fa;
-    }
-
-    .category.team{
-        background:#fff4f4;
-        border-color:#9d2523;
-        color:#7e1c1a;
+        line-height:1.25;
     }
 
     .cell{
-        aspect-ratio:1 / 1;
-        min-height:170px;
-        border:2px solid var(--border);
-        border-radius:11px;
-        background:#fff;
-        cursor:pointer;
         position:relative;
-        transition:.15s ease;
+        min-height:180px;
+        background:#fff;
+        border:2px solid #d8dce1;
+        border-radius:10px;
         display:flex;
-        flex-direction:column;
         align-items:center;
         justify-content:center;
         text-align:center;
         padding:15px;
         box-sizing:border-box;
+        cursor:pointer;
+        transition:.15s;
     }
 
     .cell:hover{
+        border-color:#0b2e59;
         transform:translateY(-2px);
-        border-color:var(--navy);
-        box-shadow:0 5px 14px rgba(0,0,0,.12);
+        box-shadow:0 5px 12px rgba(0,0,0,.10);
     }
 
-    .cell.completed{
+    .cell.solved{
+        background:#eafaf0;
+        border-color:#27ae60;
         cursor:default;
-        border-color:#c9ced5;
     }
 
-    .cell.completed:hover{
-        transform:none;
-        box-shadow:none;
+    .cell.wrong{
+        background:#fdeaea;
+        border-color:#c0392b;
     }
 
-    .cell-player{
-        font-size:18px;
-        font-weight:800;
-        color:var(--navy);
-        line-height:1.25;
+    .cell-name{
+        font-size:19px;
+        font-weight:bold;
+        color:#0b2e59;
     }
 
     .cell-points{
-        margin-top:7px;
-        font-size:15px;
-        font-weight:800;
-        color:var(--green);
-    }
-
-    .cell-total{
-        margin-top:3px;
-        color:#777;
+        position:absolute;
+        bottom:8px;
+        right:10px;
         font-size:12px;
+        color:#777;
     }
 
-    .cell-number{
+    .cell-check{
         position:absolute;
         top:7px;
-        left:9px;
-        color:#aaa;
-        font-size:11px;
+        right:10px;
+        color:#27ae60;
+        font-size:18px;
+        font-weight:bold;
     }
 
-    .status{
+    .controls{
         text-align:center;
-        min-height:24px;
-        margin:18px 0 0;
+        margin-top:25px;
+    }
+
+    button{
+        border:0;
+        background:#0b2e59;
+        color:#fff;
+        padding:13px 28px;
+        font-size:17px;
+        border-radius:9px;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#17477f;
+    }
+
+    button:disabled{
+        opacity:.5;
+        cursor:not-allowed;
+    }
+
+    .message{
+        text-align:center;
+        min-height:28px;
+        margin-top:20px;
+        font-size:18px;
+        font-weight:bold;
+    }
+
+    .green{color:#27ae60}
+    .red{color:#c0392b}
+
+    .instructions{
+        max-width:800px;
+        margin:30px auto 0;
+        text-align:center;
         color:#666;
-        font-size:14px;
+        line-height:1.6;
     }
 
-    .reset-note{
-        text-align:center;
-        color:#777;
-        font-size:13px;
-        margin-top:10px;
-    }
-
-    /* Player picker */
-    .modal{
-        display:none;
+    .player-modal{
         position:fixed;
-        z-index:1000;
         inset:0;
         background:rgba(0,0,0,.55);
+        display:none;
         align-items:center;
         justify-content:center;
-        padding:18px;
+        z-index:1000;
+        padding:20px;
         box-sizing:border-box;
-    }
-
-    .modal.show{
-        display:flex;
     }
 
     .modal-card{
-        width:min(620px,100%);
-        max-height:85vh;
-        overflow:hidden;
-        background:white;
-        border-radius:17px;
-        box-shadow:0 15px 45px rgba(0,0,0,.3);
-        display:flex;
-        flex-direction:column;
+        background:#fff;
+        width:min(520px,100%);
+        max-height:80vh;
+        overflow:auto;
+        border-radius:15px;
+        padding:25px;
+        box-shadow:0 12px 35px rgba(0,0,0,.25);
     }
 
-    .modal-header{
-        padding:22px 24px 15px;
-        border-bottom:1px solid #e5e5e5;
-    }
-
-    .modal-header h2{
-        margin:0 0 6px;
-        color:var(--navy);
-        font-size:24px;
-    }
-
-    .modal-header p{
-        margin:0;
-        color:#777;
-        font-size:14px;
-    }
-
-    .search{
-        margin:15px 20px 10px;
-        width:calc(100% - 40px);
-        box-sizing:border-box;
-        padding:13px 15px;
-        border:2px solid #d7dce2;
-        border-radius:10px;
-        font-size:16px;
-        outline:none;
-    }
-
-    .search:focus{
-        border-color:var(--navy);
+    .modal-card h2{
+        margin-top:0;
+        text-align:center;
+        color:#0b2e59;
     }
 
     .player-list{
-        overflow-y:auto;
-        padding:5px 20px 18px;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
     }
 
-    .player-option{
-        width:100%;
-        border:1px solid #e1e4e8;
-        background:#fafbfc;
-        border-radius:9px;
-        padding:12px 14px;
-        margin:5px 0;
+    .player-choice{
+        border:1px solid #d8dce1;
+        background:#fafafa;
+        border-radius:8px;
+        padding:10px;
+        cursor:pointer;
+        font-size:14px;
         text-align:left;
-        cursor:pointer;
-        font-size:15px;
     }
 
-    .player-option:hover{
-        background:#eef4fa;
-        border-color:var(--navy);
+    .player-choice:hover{
+        background:#eef3f8;
+        border-color:#0b2e59;
     }
 
-    .player-option small{
+    .close-modal{
         display:block;
-        color:#888;
-        margin-top:3px;
-    }
-
-    .close-btn{
-        margin:0 20px 20px;
-        border:none;
-        background:#e5e7eb;
-        color:#333;
-        border-radius:9px;
-        padding:11px;
-        cursor:pointer;
-        font-weight:700;
-    }
-
-    .score-summary{
-        margin-top:25px;
-        background:white;
-        border-radius:14px;
-        padding:20px;
-        text-align:center;
-        box-shadow:0 3px 10px rgba(0,0,0,.08);
-    }
-
-    .score-summary h2{
-        margin:0 0 8px;
-        color:var(--navy);
-    }
-
-    .score-summary strong{
-        color:var(--red);
-    }
-
-    .error{
-        color:#c0392b;
-        font-weight:700;
+        margin:18px auto 0;
+        background:#777;
     }
 
     @media(max-width:700px){
-        .grid-title{
-            font-size:31px;
-        }
-
-        .grid-wrap{
-            padding:10px;
-        }
-
-        .grid{
-            min-width:585px;
-            gap:5px;
-        }
-
-        .category{
-            min-height:76px;
-            font-size:12px;
-            padding:7px;
-        }
-
-        .cell{
-            min-height:145px;
-            padding:8px;
-        }
-
-        .cell-player{
-            font-size:15px;
-        }
+        h1{font-size:2rem}
+        .grid{min-width:570px}
+        .cell{min-height:155px}
+        .category{min-height:85px;font-size:13px}
+        .player-list{grid-template-columns:1fr}
     }
 </style>
 </head>
@@ -353,178 +275,179 @@
 <div id="header-container"></div>
 
 <main>
-    <h1 class="grid-title">BWBL Immaculate Grid</h1>
-    <p class="grid-subtitle" id="dateLabel">Loading today's challenge...</p>
+    <h1>BWBL Immaculate Grid</h1>
+    <div class="subtitle" id="dateLabel"></div>
 
-    <div class="grid-info">
-        <div class="info-box">
-            <div class="info-label">Score</div>
-            <div class="info-value" id="score">0</div>
+    <div class="score-row">
+        <div class="score-box">
+            <div class="score-label">Score</div>
+            <div class="score-value" id="score">0</div>
         </div>
-
-        <div class="info-box">
-            <div class="info-label">Completed</div>
-            <div class="info-value" id="completed">0/9</div>
+        <div class="score-box">
+            <div class="score-label">Completed</div>
+            <div class="score-value" id="completed">0/9</div>
         </div>
     </div>
+
+    <div class="status" id="status">Loading today's grid...</div>
 
     <div class="grid-wrap">
         <div class="grid" id="grid"></div>
     </div>
 
-    <div class="status" id="status">Loading player and team data...</div>
-    <div class="reset-note">A new BWBL grid is generated every day at 12:00 AM Eastern Time.</div>
+    <div class="message" id="message"></div>
 
-    <div class="score-summary" id="summary" style="display:none;">
-        <h2>Grid Complete!</h2>
-        <div>You scored <strong id="finalScore">0</strong> points.</div>
+    <div class="controls">
+        <button id="resetBtn" type="button">Reset Grid</button>
+    </div>
+
+    <div class="instructions">
+        Each correct answer is worth 100 points. Rarer players earn an additional
+        obscurity bonus based on their all-time at-bats, up to 50 bonus points.
+        Your grid is the same for everyone for the day.
     </div>
 </main>
 
-<div class="modal" id="playerModal">
+<div class="player-modal" id="playerModal">
     <div class="modal-card">
-        <div class="modal-header">
-            <h2>Choose a player</h2>
-            <p id="modalHint">Enter a player's name.</p>
-        </div>
-
-        <input
-            id="playerSearch"
-            class="search"
-            type="text"
-            autocomplete="off"
-            placeholder="Search players..."
-        >
-
+        <h2 id="modalTitle">Choose a player</h2>
         <div class="player-list" id="playerList"></div>
-
-        <button class="close-btn" id="closeModal">Cancel</button>
+        <button class="close-modal" id="closeModal">Cancel</button>
     </div>
 </div>
 
 <div id="footer-container"></div>
 
 <script>
-/* ============================================================
-   BWBL IMMACULATE GRID
-   ============================================================
+fetch('header.html')
+    .then(r=>r.text())
+    .then(html=>{
+        document.getElementById('header-container').innerHTML=html;
+    });
 
-   DATA SOURCES
-   - Hitting data: same Google Sheet used by player-quiz.html
-   - Team membership: current franchise/team pages on WIFF+
-   - Team pages are fetched directly first, then through a public
-     CORS fallback if the browser blocks cross-origin requests.
+fetch('footer.html')
+    .then(r=>r.text())
+    .then(html=>{
+        document.getElementById('footer-container').innerHTML=html;
+    });
 
-   The puzzle seed is based on the Eastern Time calendar date,
-   so everyone gets the same generated grid for the day.
-   ============================================================ */
+function toggleMenu(){
+    const el=document.getElementById("dropdown-nav");
+    if(el) el.classList.toggle("show");
+}
 
-const hittingURL =
-    "https://docs.google.com/spreadsheets/d/10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM/export?format=csv&gid=1351179410&t=" + Date.now();
+/* =========================================================
+   LIVE DATA SOURCES
+   ========================================================= */
 
-const teamURLs = [
-    "https://wiffplus.com/leagues/42/teams/291",
-    "https://wiffplus.com/leagues/42/teams/290",
-    "https://wiffplus.com/leagues/42/teams/287",
-    "https://wiffplus.com/leagues/42/teams/288",
-    "https://wiffplus.com/leagues/42/teams/294",
-    "https://wiffplus.com/leagues/42/teams/289",
-    "https://wiffplus.com/leagues/42/teams/293",
-    "https://wiffplus.com/leagues/42/teams/292",
-    "https://wiffplus.com/leagues/42/teams/299",
-    "https://wiffplus.com/leagues/42/teams/410",
-    "https://wiffplus.com/leagues/42/teams/409",
-    "https://wiffplus.com/leagues/42/teams/411",
-    "https://wiffplus.com/leagues/42/teams/444"
+const HITTING_SHEET =
+    "https://docs.google.com/spreadsheets/d/10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM/export?format=csv&gid=1351179410";
+
+const PITCHING_SHEET =
+    "https://docs.google.com/spreadsheets/d/10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM/export?format=csv&gid=1341972330";
+
+/*
+ * WIFF+ team pages supplied for the BWBL.
+ *
+ * The browser cannot reliably scrape wiffplus.com directly because its
+ * pages are application-rendered. We therefore use the public Jina Reader
+ * endpoint as a read-through proxy. It fetches the live public WIFF+ page
+ * and returns its rendered text. No player/team data is hard-coded here.
+ */
+const TEAM_URLS = [
+    ["Roadkill","https://wiffplus.com/leagues/42/teams/291"],
+    ["Scared Hitless","https://wiffplus.com/leagues/42/teams/290"],
+    ["1776","https://wiffplus.com/leagues/42/teams/287"],
+    ["Diamond Dogs","https://wiffplus.com/leagues/42/teams/288"],
+    ["Kings of the North","https://wiffplus.com/leagues/42/teams/294"],
+    ["Moonshots","https://wiffplus.com/leagues/42/teams/289"],
+    ["Bases Loaded","https://wiffplus.com/leagues/42/teams/293"],
+    ["Venom Vipers","https://wiffplus.com/leagues/42/teams/292"],
+    ["Ballbusters","https://wiffplus.com/leagues/42/teams/299"],
+    ["Electric City Express","https://wiffplus.com/leagues/42/teams/410"],
+    ["False Idols","https://wiffplus.com/leagues/42/teams/409"],
+    ["Five Lokos","https://wiffplus.com/leagues/42/teams/411"],
+    ["Wolverines","https://wiffplus.com/leagues/42/teams/444"]
 ];
 
-const teamFallbackNames = [
-    "Team 291",
-    "Team 290",
-    "Team 287",
-    "Team 288",
-    "Team 294",
-    "Team 289",
-    "Team 293",
-    "Team 292",
-    "Team 299",
-    "Team 410",
-    "Team 409",
-    "Team 411",
-    "Team 444"
-];
+let hitters=[];
+let pitchers=[];
+let teamPlayers=new Map();
+let allPlayers=new Map();
 
-let players = [];
-let teams = [];
-let puzzle = null;
-let currentCell = null;
-let score = 0;
-let completed = 0;
-let gameFinished = false;
+let puzzle=null;
+let score=0;
+let completed=0;
+let selectedCell=null;
 
-/* -----------------------------
-   BASIC UTILITIES
-   ----------------------------- */
+/* =========================================================
+   CSV
+   ========================================================= */
 
-function normalizeName(value){
-    return String(value || "")
+function parseCSV(text){
+    const rows=[];
+    let row=[];
+    let value="";
+    let quoted=false;
+
+    for(let i=0;i<text.length;i++){
+        const c=text[i];
+
+        if(c === '"'){
+            if(quoted && text[i+1] === '"'){
+                value+='"';
+                i++;
+            }else{
+                quoted=!quoted;
+            }
+        }else if(c === "," && !quoted){
+            row.push(value);
+            value="";
+        }else if((c === "\n" || c === "\r") && !quoted){
+            if(c === "\r" && text[i+1] === "\n") i++;
+            row.push(value);
+            value="";
+            if(row.some(x=>String(x).trim()!=="")) rows.push(row);
+            row=[];
+        }else{
+            value+=c;
+        }
+    }
+
+    if(value!=="" || row.length){
+        row.push(value);
+        if(row.some(x=>String(x).trim()!=="")) rows.push(row);
+    }
+
+    if(!rows.length) return [];
+
+    const headers=rows[0].map(x=>x.trim());
+
+    return rows.slice(1).map(r=>{
+        const o={};
+        headers.forEach((h,i)=>o[h]=(r[i]||"").trim());
+        return o;
+    });
+}
+
+function num(v){
+    if(v===undefined || v===null) return NaN;
+    return parseFloat(String(v).replace(/[%,$,]/g,"").trim());
+}
+
+function normalizeName(name){
+    return String(name||"")
         .toLowerCase()
-        .replace(/[’']/g, "")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim()
-        .replace(/\s+/g, " ");
+        .replace(/[.'’`]/g,"")
+        .replace(/[^a-z0-9]+/g," ")
+        .trim();
 }
 
-function numeric(value){
-    if(value === undefined || value === null || value === "") return NaN;
+/* =========================================================
+   DATE / SEEDED RANDOM
+   ========================================================= */
 
-    const n = parseFloat(
-        String(value)
-            .replace(/,/g,"")
-            .replace("%","")
-            .trim()
-    );
-
-    return Number.isFinite(n) ? n : NaN;
-}
-
-function randomHash(seed){
-    let h = 2166136261 >>> 0;
-
-    for(let i=0;i<seed.length;i++){
-        h ^= seed.charCodeAt(i);
-        h = Math.imul(h,16777619);
-    }
-
-    return h >>> 0;
-}
-
-function seededRandom(seed){
-    let state = randomHash(seed);
-
-    return function(){
-        state += 0x6D2B79F5;
-        let t = state;
-
-        t = Math.imul(t ^ t >>> 15, t | 1);
-        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-}
-
-function shuffle(array, rng){
-    const copy = [...array];
-
-    for(let i=copy.length-1;i>0;i--){
-        const j = Math.floor(rng() * (i + 1));
-        [copy[i],copy[j]] = [copy[j],copy[i]];
-    }
-
-    return copy;
-}
-
-function getEasternDateKey(){
+function easternDateKey(){
     return new Intl.DateTimeFormat("en-CA",{
         timeZone:"America/New_York",
         year:"numeric",
@@ -533,953 +456,624 @@ function getEasternDateKey(){
     }).format(new Date());
 }
 
-function getEasternDisplayDate(){
-    return new Intl.DateTimeFormat("en-US",{
-        timeZone:"America/New_York",
-        weekday:"long",
-        month:"long",
-        day:"numeric",
-        year:"numeric"
-    }).format(new Date());
+function hashString(str){
+    let h=2166136261;
+    for(let i=0;i<str.length;i++){
+        h^=str.charCodeAt(i);
+        h=Math.imul(h,16777619);
+    }
+    return h>>>0;
 }
 
-/* -----------------------------
-   CSV PARSER
-   ----------------------------- */
+function seededRandom(seed){
+    let t=seed>>>0;
+    return function(){
+        t+=0x6D2B79F5;
+        let x=t;
+        x=Math.imul(x^(x>>>15),x|1);
+        x^=x+Math.imul(x^(x>>>7),x|61);
+        return ((x^(x>>>14))>>>0)/4294967296;
+    };
+}
 
-function parseCSV(text){
-    const rows = [];
-    let row = [];
-    let value = "";
-    let insideQuotes = false;
-
-    for(let i=0;i<text.length;i++){
-        const ch = text[i];
-        const next = text[i+1];
-
-        if(ch === '"' && insideQuotes && next === '"'){
-            value += '"';
-            i++;
-            continue;
-        }
-
-        if(ch === '"'){
-            insideQuotes = !insideQuotes;
-            continue;
-        }
-
-        if(ch === "," && !insideQuotes){
-            row.push(value);
-            value = "";
-            continue;
-        }
-
-        if((ch === "\n" || ch === "\r") && !insideQuotes){
-            if(ch === "\r" && next === "\n") i++;
-
-            row.push(value);
-            value = "";
-
-            if(row.some(v => String(v).trim() !== "")){
-                rows.push(row);
-            }
-
-            row = [];
-            continue;
-        }
-
-        value += ch;
+function shuffle(arr,rng){
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(rng()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
     }
+    return a;
+}
 
-    if(value !== "" || row.length){
-        row.push(value);
-        rows.push(row);
-    }
+/* =========================================================
+   WIFF+ TEAM PAGE READING
+   ========================================================= */
 
-    if(!rows.length) return [];
+async function readTeamPage(teamName,url){
+    const proxy =
+        "https://r.jina.ai/" + url + "?x-no-cache=true";
 
-    const headers = rows[0].map(h => String(h).trim());
-
-    return rows.slice(1).map(values=>{
-        const obj = {};
-
-        headers.forEach((header,index)=>{
-            obj[header] = values[index] !== undefined
-                ? String(values[index]).trim()
-                : "";
-        });
-
-        return obj;
+    const response=await fetch(proxy,{
+        cache:"no-store"
     });
-}
 
-/* -----------------------------
-   FETCHING
-   ----------------------------- */
-
-async function fetchText(url){
-    const attempts = [
-        url,
-        "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-        "https://corsproxy.io/?url=" + encodeURIComponent(url)
-    ];
-
-    let lastError = null;
-
-    for(const attempt of attempts){
-        try{
-            const response = await fetch(attempt,{cache:"no-store"});
-
-            if(!response.ok){
-                throw new Error("HTTP " + response.status);
-            }
-
-            const text = await response.text();
-
-            if(text && text.length > 50){
-                return text;
-            }
-
-        }catch(error){
-            lastError = error;
-        }
+    if(!response.ok){
+        throw new Error("WIFF+ request failed for "+teamName);
     }
 
-    throw lastError || new Error("Unable to load " + url);
+    return await response.text();
 }
 
-/* -----------------------------
-   TEAM PAGE PARSING
-   ----------------------------- */
+function extractPlayersFromText(text){
+    /*
+     * WIFF+ team pages expose player tables in text such as:
+     * Player | GP | PA | AB | ...
+     *
+     * We collect plausible player-name cells from markdown tables.
+     */
+    const found=new Set();
+    const lines=text.split(/\r?\n/);
 
-function extractTeamName(html,fallback){
-    const doc = new DOMParser().parseFromString(html,"text/html");
+    for(const line of lines){
+        if(!line.includes("|")) continue;
 
-    const title = (doc.querySelector("title")?.textContent || "")
-        .replace(/\s*\|\s*WIFF\+.*$/i,"")
-        .trim();
+        const cells=line.split("|").map(x=>x.trim()).filter(Boolean);
+        if(cells.length < 4) continue;
 
-    if(title && !/^WIFF\+$/i.test(title)){
-        return title;
-    }
-
-    const headings = [...doc.querySelectorAll("h1,h2,h3")];
-
-    for(const heading of headings){
-        const text = heading.textContent.trim();
+        const first=cells[0];
 
         if(
-            text &&
-            !/team stats/i.test(text) &&
-            !/franchise record/i.test(text) &&
-            text.length < 80
-        ){
-            return text;
+            !first ||
+            /^(player|name|team|gp|pa|ab|player name)$/i.test(first) ||
+            /^-+$/.test(first)
+        ) continue;
+
+        if(
+            first.length < 2 ||
+            first.length > 70 ||
+            /^\d/.test(first) ||
+            /^(franchise|hitting|pitching|record|year|season|tournament)/i.test(first)
+        ) continue;
+
+        /*
+         * Require the row to look like a statistics row.
+         * This avoids treating headings and navigation text as players.
+         */
+        const numericCells=cells.slice(1).filter(x=>num(x)!==NaN);
+        const hasStats=cells.slice(1).some(x=>/^\d|^\.?\d/.test(x));
+
+        if(hasStats){
+            found.add(first);
         }
     }
-
-    return fallback;
-}
-
-function extractTeamPlayers(html, playerMap){
-    const doc = new DOMParser().parseFromString(html,"text/html");
-    const found = new Set();
-
-    const addCandidate = value=>{
-        const key = normalizeName(value);
-
-        if(!key) return;
-
-        if(playerMap.has(key)){
-            found.add(key);
-            return;
-        }
-
-        /* Some pages put a player name in a cell with extra text.
-           Try exact matching against the known BWBL player list. */
-        for(const [knownKey] of playerMap){
-            if(
-                key === knownKey ||
-                key.startsWith(knownKey + " ") ||
-                key.endsWith(" " + knownKey)
-            ){
-                found.add(knownKey);
-            }
-        }
-    };
-
-    const rows = [...doc.querySelectorAll("table tr")];
-
-    rows.forEach(row=>{
-        const cells = [...row.querySelectorAll("th,td")];
-
-        cells.forEach(cell=>{
-            addCandidate(cell.textContent.trim());
-        });
-    });
-
-    /* Fallback: inspect links/buttons if the page uses a non-table
-       roster layout. */
-    [...doc.querySelectorAll("a,button")].forEach(el=>{
-        addCandidate(el.textContent.trim());
-    });
 
     return [...found];
 }
 
-/* -----------------------------
+async function loadTeamData(){
+    teamPlayers.clear();
+
+    const results=await Promise.all(
+        TEAM_URLS.map(async ([teamName,url])=>{
+            const text=await readTeamPage(teamName,url);
+            return [teamName,extractPlayersFromText(text)];
+        })
+    );
+
+    for(const [teamName,names] of results){
+        teamPlayers.set(teamName,names);
+    }
+
+    /*
+     * Merge team membership into the live all-time hitting/pitching
+     * player records. A player can belong to multiple franchises.
+     */
+    for(const [name,player] of allPlayers){
+        player.teams=[];
+        for(const [teamName,names] of teamPlayers){
+            const target=normalizeName(name);
+            if(names.some(n=>normalizeName(n)===target)){
+                player.teams.push(teamName);
+            }
+        }
+    }
+}
+
+/* =========================================================
+   PLAYER DATA
+   ========================================================= */
+
+function buildPlayers(){
+    const merged=new Map();
+
+    for(const p of hitters){
+        if(!p.Name) continue;
+        const key=normalizeName(p.Name);
+        if(!key) continue;
+
+        merged.set(key,{
+            name:p.Name,
+            AB:num(p.AB),
+            GP:num(p.GP),
+            H:num(p.H),
+            HR:num(p.HR),
+            RBI:num(p.RBI),
+            R:num(p.R),
+            BB:num(p.BB),
+            K:num(p.K),
+            AVG:num(p.AVG),
+            OBP:num(p.OBP),
+            teams:[]
+        });
+    }
+
+    /*
+     * Pitchers are added only if they are not already represented.
+     * Hitting stats are preferred for obscurity because the requested
+     * scoring rule is based on all-time at-bats.
+     */
+    for(const p of pitchers){
+        if(!p.Name) continue;
+        const key=normalizeName(p.Name);
+        if(!key) continue;
+
+        if(!merged.has(key)){
+            merged.set(key,{
+                name:p.Name,
+                AB:0,
+                GP:0,
+                H:0,
+                HR:0,
+                RBI:0,
+                R:0,
+                BB:0,
+                K:0,
+                AVG:0,
+                OBP:0,
+                teams:[]
+            });
+        }
+    }
+
+    allPlayers=merged;
+}
+
+/* =========================================================
    STAT CATEGORY GENERATION
-   ----------------------------- */
+   ========================================================= */
 
-function makeStatCategory(label, column, predicate){
-    return {
-        type:"stat",
-        label,
-        column,
-        test:predicate
-    };
+const STAT_FIELDS=[
+    {key:"AVG",label:"AVG",type:"decimal"},
+    {key:"OBP",label:"OBP",type:"decimal"},
+    {key:"H",label:"Hits",type:"count"},
+    {key:"HR",label:"Home Runs",type:"count"},
+    {key:"RBI",label:"RBI",type:"count"},
+    {key:"R",label:"Runs",type:"count"},
+    {key:"BB",label:"Walks",type:"count"},
+    {key:"K",label:"Strikeouts",type:"count"},
+    {key:"AB",label:"At-Bats",type:"count"}
+];
+
+function quantile(values,q){
+    const a=values.filter(Number.isFinite).sort((x,y)=>x-y);
+    if(!a.length) return 0;
+    const pos=(a.length-1)*q;
+    const lo=Math.floor(pos);
+    const hi=Math.ceil(pos);
+    if(lo===hi) return a[lo];
+    return a[lo]+(a[hi]-a[lo])*(pos-lo);
 }
 
-function buildStatCategories(){
-    const categories = [];
-
-    const values = players
-        .map(p=>numeric(p.AB))
-        .filter(Number.isFinite);
-
-    const maxAB = values.length ? Math.max(...values) : 0;
-
-    /*
-       These are intentionally broad enough to produce many possible
-       daily combinations. The puzzle generator later tests every
-       combination against the actual team/player data and only keeps
-       combinations where all 9 intersections have an answer.
-    */
-
-    const fixed = [
-        makeStatCategory(
-            "Batting average under .300",
-            "AVG",
-            p=>numeric(p.AVG) < 0.300
-        ),
-
-        makeStatCategory(
-            "Batting average .300 or higher",
-            "AVG",
-            p=>numeric(p.AVG) >= 0.300
-        ),
-
-        makeStatCategory(
-            "10+ home runs",
-            "HR",
-            p=>numeric(p.HR) >= 10
-        ),
-
-        makeStatCategory(
-            "25+ home runs",
-            "HR",
-            p=>numeric(p.HR) >= 25
-        ),
-
-        makeStatCategory(
-            "50+ home runs",
-            "HR",
-            p=>numeric(p.HR) >= 50
-        ),
-
-        makeStatCategory(
-            "100+ hits",
-            "H",
-            p=>numeric(p.H) >= 100
-        ),
-
-        makeStatCategory(
-            "250+ hits",
-            "H",
-            p=>numeric(p.H) >= 250
-        ),
-
-        makeStatCategory(
-            "500+ hits",
-            "H",
-            p=>numeric(p.H) >= 500
-        ),
-
-        makeStatCategory(
-            "50+ RBIs",
-            "RBI",
-            p=>numeric(p.RBI) >= 50
-        ),
-
-        makeStatCategory(
-            "100+ RBIs",
-            "RBI",
-            p=>numeric(p.RBI) >= 100
-        ),
-
-        makeStatCategory(
-            "250+ RBIs",
-            "RBI",
-            p=>numeric(p.RBI) >= 250
-        ),
-
-        makeStatCategory(
-            "50+ runs",
-            "R",
-            p=>numeric(p.R) >= 50
-        ),
-
-        makeStatCategory(
-            "100+ runs",
-            "R",
-            p=>numeric(p.R) >= 100
-        ),
-
-        makeStatCategory(
-            "250+ runs",
-            "R",
-            p=>numeric(p.R) >= 250
-        ),
-
-        makeStatCategory(
-            "50+ walks",
-            "BB",
-            p=>numeric(p.BB) >= 50
-        ),
-
-        makeStatCategory(
-            "100+ walks",
-            "BB",
-            p=>numeric(p.BB) >= 100
-        ),
-
-        makeStatCategory(
-            "250+ strikeouts",
-            "K",
-            p=>numeric(p.K) >= 250
-        ),
-
-        makeStatCategory(
-            "500+ strikeouts",
-            "K",
-            p=>numeric(p.K) >= 500
-        ),
-
-        makeStatCategory(
-            "50+ doubles",
-            "2B",
-            p=>numeric(p["2B"]) >= 50
-        ),
-
-        makeStatCategory(
-            "100+ doubles",
-            "2B",
-            p=>numeric(p["2B"]) >= 100
-        ),
-
-        makeStatCategory(
-            "10+ triples",
-            "3B",
-            p=>numeric(p["3B"]) >= 10
-        ),
-
-        makeStatCategory(
-            "25+ triples",
-            "3B",
-            p=>numeric(p["3B"]) >= 25
-        )
-    ];
-
-    /* Add a few data-relative categories. These make the possible
-       daily grids less repetitive without making the categories
-       impossible to solve. */
-    if(maxAB > 0){
-        const ab250 = Math.round(maxAB * .25);
-        const ab500 = Math.round(maxAB * .50);
-
-        categories.push(
-            makeStatCategory(
-                `${ab250.toLocaleString()}+ at-bats`,
-                "AB",
-                p=>numeric(p.AB) >= ab250
-            ),
-            makeStatCategory(
-                `${ab500.toLocaleString()}+ at-bats`,
-                "AB",
-                p=>numeric(p.AB) >= ab500
-            )
-        );
-    }
-
-    return [...fixed,...categories];
+function formatStatValue(field,v){
+    if(field==="AVG" || field==="OBP") return v.toFixed(3).replace(/^0/,"");
+    return Math.round(v).toString();
 }
 
-/* -----------------------------
-   PUZZLE VALIDATION
-   ----------------------------- */
+function generateStatCandidates(){
+    const players=[...allPlayers.values()];
 
-function playerMatchesStat(player,stat){
-    try{
-        return stat.test(player);
-    }catch{
-        return false;
-    }
-}
+    const candidates=[];
 
-function intersectionPlayers(stat,team){
-    return players.filter(player=>{
-        const key = normalizeName(player.Name);
+    for(const field of STAT_FIELDS){
+        const values=players.map(p=>p[field.key]).filter(Number.isFinite);
+        if(values.length<5) continue;
 
-        return (
-            team.players.has(key) &&
-            playerMatchesStat(player,stat)
-        );
-    });
-}
+        /*
+         * Use several quantiles rather than fixed thresholds so the
+         * categories stay useful as the live spreadsheet grows.
+         */
+        for(const q of [.35,.50,.65,.75]){
+            let threshold=quantile(values,q);
 
-function hasValidGrid(statCategories,teamCategories){
-    for(const stat of statCategories){
-        for(const team of teamCategories){
-            if(intersectionPlayers(stat,team).length === 0){
-                return false;
+            if(field.type==="count"){
+                threshold=Math.round(threshold);
+            }else{
+                threshold=Math.round(threshold*1000)/1000;
+            }
+
+            const lowCount=players.filter(p=>Number.isFinite(p[field.key]) && p[field.key] < threshold).length;
+            const highCount=players.filter(p=>Number.isFinite(p[field.key]) && p[field.key] >= threshold).length;
+
+            if(lowCount>=2 && highCount>=2){
+                candidates.push({
+                    kind:"stat",
+                    key:field.key,
+                    field:field,
+                    threshold,
+                    direction:"over",
+                    label:`${field.label} ${field.type==="decimal" ? "at least" : "over"} ${formatStatValue(field.key,threshold)}`
+                });
+
+                candidates.push({
+                    kind:"stat",
+                    key:field.key,
+                    field:field,
+                    threshold,
+                    direction:"under",
+                    label:`${field.label} under ${formatStatValue(field.key,threshold)}`
+                });
             }
         }
     }
 
-    return true;
+    return candidates;
 }
 
-function generatePuzzle(){
-    const seed = getEasternDateKey();
-    const rng = seededRandom("BWBL-IMM-GRID-" + seed);
+function playerMeetsStat(player,cat){
+    const v=player[cat.key];
+    if(!Number.isFinite(v)) return false;
 
-    const statPool = shuffle(buildStatCategories(),rng);
-    const teamPool = shuffle(teams,rng);
+    if(cat.direction==="over") return v>=cat.threshold;
+    return v<cat.threshold;
+}
 
-    /*
-       Try random combinations first. Because categories are checked
-       against the live player/team data, every accepted grid has at
-       least one correct player in every box.
-    */
-    for(let attempt=0;attempt<5000;attempt++){
+/* =========================================================
+   GRID GENERATION
+   ========================================================= */
 
-        const statCategories = shuffle(statPool,rng).slice(0,3);
-        const teamCategories = shuffle(teamPool,rng).slice(0,3);
-
-        if(!hasValidGrid(statCategories,teamCategories)){
-            continue;
-        }
-
-        const statFirst = rng() < .5;
-
-        const rows = statFirst
-            ? shuffle(statCategories,rng)
-            : shuffle(teamCategories,rng);
-
-        const cols = statFirst
-            ? shuffle(teamCategories,rng)
-            : shuffle(statCategories,rng);
-
-        return {
-            seed,
-            statFirst,
-            rows,
-            cols
-        };
-    }
-
-    /*
-       Deterministic fallback. We still test every combination and
-       choose the first valid one, rather than ever showing a grid
-       containing an impossible square.
-    */
-    for(let i=0;i<statPool.length;i++){
-        for(let j=i+1;j<statPool.length;j++){
-            for(let k=j+1;k<statPool.length;k++){
-
-                const statCategories = [
-                    statPool[i],
-                    statPool[j],
-                    statPool[k]
-                ];
-
-                for(let a=0;a<teamPool.length;a++){
-                    for(let b=a+1;b<teamPool.length;b++){
-                        for(let c=b+1;c<teamPool.length;c++){
-
-                            const teamCategories = [
-                                teamPool[a],
-                                teamPool[b],
-                                teamPool[c]
-                            ];
-
-                            if(hasValidGrid(statCategories,teamCategories)){
-                                return {
-                                    seed,
-                                    statFirst:true,
-                                    rows:statCategories,
-                                    cols:teamCategories
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    throw new Error(
-        "No valid 3x3 grid could be generated from the current data."
+function candidatePlayers(statCat,teamCat){
+    return [...allPlayers.values()].filter(p=>
+        playerMeetsStat(p,statCat) &&
+        p.teams.includes(teamCat)
     );
 }
 
-/* -----------------------------
-   RENDERING
-   ----------------------------- */
+function generatePuzzle(){
+    const rng=seededRandom(hashString("BWBL-IMMACULATE-"+easternDateKey()));
+    const teams=shuffle(TEAM_URLS.map(x=>x[0]),rng);
+    const statCandidates=shuffle(generateStatCandidates(),rng);
 
-function categoryLabel(category){
-    return category.label || category.name || "Category";
+    /*
+     * Try many combinations. Every accepted puzzle has at least one
+     * valid player for all nine intersections.
+     */
+    for(let attempt=0;attempt<5000;attempt++){
+        const selectedStats=shuffle(statCandidates,rng).slice(0,3);
+        const selectedTeams=shuffle(teams,rng).slice(0,3);
+
+        if(selectedStats.length<3 || selectedTeams.length<3) continue;
+
+        let valid=true;
+        const cells=[];
+
+        for(const stat of selectedStats){
+            for(const team of selectedTeams){
+                const matches=candidatePlayers(stat,team);
+
+                if(!matches.length){
+                    valid=false;
+                    break;
+                }
+
+                cells.push({
+                    stat,
+                    team,
+                    matches
+                });
+            }
+            if(!valid) break;
+        }
+
+        if(valid){
+            /*
+             * Shuffle which category occupies which row/column. The
+             * arrangement is deterministic for the current date.
+             */
+            const rows=shuffle(selectedStats,rng);
+            const cols=shuffle(selectedTeams,rng);
+
+            const finalCells=[];
+
+            for(const stat of rows){
+                for(const team of cols){
+                    finalCells.push({
+                        stat,
+                        team,
+                        matches:candidatePlayers(stat,team)
+                    });
+                }
+            }
+
+            return {
+                rows,
+                cols,
+                cells:finalCells,
+                date:easternDateKey()
+            };
+        }
+    }
+
+    throw new Error("Could not generate a valid grid from the live data.");
+}
+
+/* =========================================================
+   SCORING / UI
+   ========================================================= */
+
+function obscurityBonus(player){
+    const ab=Number.isFinite(player.AB) ? player.AB : 0;
+
+    /*
+     * 0 AB -> 50 bonus
+     * 2500+ AB -> 0 bonus
+     * Linear in between.
+     */
+    return Math.max(0,Math.min(50,Math.round(50*(1-(ab/2500)))));
 }
 
 function renderGrid(){
-    const grid = document.getElementById("grid");
-    grid.innerHTML = "";
+    const grid=document.getElementById("grid");
+    grid.innerHTML="";
 
-    const corner = document.createElement("div");
-    corner.className = "category";
-    corner.textContent = "BWBL";
-    grid.appendChild(corner);
+    const topLeft=document.createElement("div");
+    topLeft.className="category";
+    topLeft.textContent="BWBL";
+    grid.appendChild(topLeft);
 
-    puzzle.cols.forEach(category=>{
-        const el = document.createElement("div");
-
-        el.className =
-            "category " +
-            (category.type === "stat" ? "stat" : "team");
-
-        el.textContent = categoryLabel(category);
+    for(const team of puzzle.cols){
+        const el=document.createElement("div");
+        el.className="category";
+        el.textContent=team;
         grid.appendChild(el);
-    });
+    }
 
-    puzzle.rows.forEach((rowCategory,rowIndex)=>{
+    puzzle.rows.forEach((stat,rowIndex)=>{
+        const rowHead=document.createElement("div");
+        rowHead.className="category";
+        rowHead.textContent=stat.label;
+        grid.appendChild(rowHead);
 
-        const rowHeader = document.createElement("div");
+        puzzle.cols.forEach((team,colIndex)=>{
+            const index=rowIndex*3+colIndex;
+            const cell=document.createElement("div");
+            cell.className="cell";
+            cell.dataset.index=index;
 
-        rowHeader.className =
-            "category " +
-            (rowCategory.type === "stat" ? "stat" : "team");
+            const existing=loadAnswer(index);
 
-        rowHeader.textContent = categoryLabel(rowCategory);
-
-        grid.appendChild(rowHeader);
-
-        puzzle.cols.forEach((colCategory,colIndex)=>{
-
-            const cell = document.createElement("div");
-
-            cell.className = "cell";
-            cell.dataset.index = rowIndex * 3 + colIndex;
-
-            const number = document.createElement("div");
-            number.className = "cell-number";
-            number.textContent = rowIndex * 3 + colIndex + 1;
-
-            cell.appendChild(number);
-
-            cell.addEventListener("click",()=>{
-                if(!cell.classList.contains("completed") && !gameFinished){
-                    openPlayerPicker(rowIndex,colIndex,cell);
-                }
-            });
+            if(existing){
+                cell.classList.add("solved");
+                cell.innerHTML=
+                    `<div class="cell-name">${escapeHTML(existing.name)}</div>`+
+                    `<div class="cell-points">+${existing.points}</div>`+
+                    `<div class="cell-check">✓</div>`;
+            }else{
+                cell.innerHTML='<div class="cell-name">+</div>';
+                cell.addEventListener("click",()=>openPlayerPicker(index));
+            }
 
             grid.appendChild(cell);
         });
     });
+
+    updateCompleted();
 }
 
-/* -----------------------------
-   PLAYER PICKER
-   ----------------------------- */
+function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    }[c]));
+}
 
-function openPlayerPicker(rowIndex,colIndex,cell){
-    currentCell = {
-        rowIndex,
-        colIndex,
-        cell
-    };
+function storageKey(){
+    return "bwblImmaculateGrid_"+easternDateKey();
+}
 
-    const rowCategory = puzzle.rows[rowIndex];
-    const colCategory = puzzle.cols[colIndex];
+function loadAnswer(index){
+    try{
+        const data=JSON.parse(localStorage.getItem(storageKey())||"{}");
+        return data[index]||null;
+    }catch(e){
+        return null;
+    }
+}
 
-    const validPlayers = players.filter(player=>{
-        return (
-            categoryMatchesPlayer(rowCategory,player) &&
-            categoryMatchesPlayer(colCategory,player)
-        );
+function saveAnswer(index,value){
+    const data=JSON.parse(localStorage.getItem(storageKey())||"{}");
+    data[index]=value;
+    localStorage.setItem(storageKey(),JSON.stringify(data));
+}
+
+function updateCompleted(){
+    let n=0;
+    for(let i=0;i<9;i++){
+        if(loadAnswer(i)) n++;
+    }
+    completed=n;
+    document.getElementById("completed").textContent=`${n}/9`;
+    document.getElementById("score").textContent=score;
+}
+
+function calculateCurrentScore(){
+    let total=0;
+    for(let i=0;i<9;i++){
+        const a=loadAnswer(i);
+        if(a) total+=Number(a.points)||0;
+    }
+    score=total;
+}
+
+function openPlayerPicker(index){
+    selectedCell=index;
+
+    const cell=puzzle.cells[index];
+    const matches=cell.matches
+        .slice()
+        .sort((a,b)=>a.name.localeCompare(b.name));
+
+    document.getElementById("modalTitle").textContent=
+        `${cell.stat.label} + ${cell.team}`;
+
+    const list=document.getElementById("playerList");
+    list.innerHTML="";
+
+    matches.forEach(player=>{
+        const btn=document.createElement("button");
+        btn.className="player-choice";
+        btn.type="button";
+        btn.textContent=player.name;
+        btn.addEventListener("click",()=>submitPlayer(player));
+        list.appendChild(btn);
     });
 
-    if(!validPlayers.length){
-        return;
-    }
-
-    document.getElementById("modalHint").textContent =
-        `${categoryLabel(rowCategory)} + ${categoryLabel(colCategory)}`;
-
-    const search = document.getElementById("playerSearch");
-    search.value = "";
-
-    renderPlayerOptions(validPlayers);
-
-    document.getElementById("playerModal").classList.add("show");
-
-    setTimeout(()=>search.focus(),50);
-}
-
-function categoryMatchesPlayer(category,player){
-    if(category.type === "stat"){
-        return playerMatchesStat(player,category);
-    }
-
-    return category.players.has(normalizeName(player.Name));
-}
-
-function renderPlayerOptions(validPlayers){
-    const list = document.getElementById("playerList");
-    const query = normalizeName(
-        document.getElementById("playerSearch").value
-    );
-
-    const filtered = validPlayers
-        .filter(player=>{
-            if(!query) return true;
-
-            return normalizeName(player.Name).includes(query);
-        })
-        .sort((a,b)=>a.Name.localeCompare(b.Name))
-        .slice(0,80);
-
-    list.innerHTML = "";
-
-    if(!filtered.length){
-        list.innerHTML =
-            '<div style="padding:15px;color:#777;">No matching players.</div>';
-
-        return;
-    }
-
-    filtered.forEach(player=>{
-
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "player-option";
-
-        const ab = numeric(player.AB);
-
-        button.innerHTML =
-            `<strong>${escapeHTML(player.Name)}</strong>` +
-            `<small>All-time AB: ${Number.isFinite(ab) ? ab.toLocaleString() : "N/A"}</small>`;
-
-        button.addEventListener("click",()=>{
-            submitPlayer(player);
-        });
-
-        list.appendChild(button);
-    });
-}
-
-function escapeHTML(value){
-    return String(value)
-        .replace(/&/g,"&amp;")
-        .replace(/</g,"&lt;")
-        .replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;")
-        .replace(/'/g,"&#039;");
+    document.getElementById("playerModal").style.display="flex";
 }
 
 function closeModal(){
-    document.getElementById("playerModal").classList.remove("show");
-    currentCell = null;
+    document.getElementById("playerModal").style.display="none";
+    selectedCell=null;
 }
 
 function submitPlayer(player){
-    if(!currentCell || gameFinished) return;
+    if(selectedCell===null) return;
 
-    const {rowIndex,colIndex,cell} = currentCell;
+    const index=selectedCell;
+    const cell=puzzle.cells[index];
 
-    const rowCategory = puzzle.rows[rowIndex];
-    const colCategory = puzzle.cols[colIndex];
+    const points=100+obscurityBonus(player);
 
-    const correct =
-        categoryMatchesPlayer(rowCategory,player) &&
-        categoryMatchesPlayer(colCategory,player);
+    saveAnswer(index,{
+        name:player.name,
+        points
+    });
 
     closeModal();
 
-    if(!correct){
-        showIncorrect(cell,player);
-        return;
-    }
+    calculateCurrentScore();
+    renderGrid();
 
-    const points = calculatePoints(player);
+    document.getElementById("message").innerHTML=
+        `<span class="green">Correct!</span> +${points} points`;
 
-    score += points;
-    completed++;
-
-    cell.classList.add("completed");
-
-    cell.innerHTML = `
-        <div class="cell-player">${escapeHTML(player.Name)}</div>
-        <div class="cell-points">+${points} points</div>
-        <div class="cell-total">100 base + ${points - 100} obscurity</div>
-    `;
-
-    updateScoreboard();
-
-    if(completed === 9){
-        gameFinished = true;
-
-        document.getElementById("finalScore").textContent =
-            score.toLocaleString();
-
-        document.getElementById("summary").style.display = "block";
-
-        document.getElementById("status").textContent =
-            "Perfect grid! All 9 squares completed.";
-    }else{
-        document.getElementById("status").textContent =
-            `${completed}/9 squares completed.`;
+    if(completed===9){
+        document.getElementById("message").innerHTML=
+            `<span class="green">Grid complete!</span> Final score: ${score}`;
     }
 }
 
-function showIncorrect(cell,player){
-    cell.style.borderColor = "#c0392b";
-
-    cell.innerHTML = `
-        <div class="cell-player" style="color:#c0392b;">
-            ${escapeHTML(player.Name)}
-        </div>
-        <div class="cell-points" style="color:#c0392b;">
-            Not valid
-        </div>
-    `;
-
-    setTimeout(()=>{
-        if(!cell.classList.contains("completed")){
-            cell.style.borderColor = "";
-            cell.innerHTML = "";
-            const number = document.createElement("div");
-            number.className = "cell-number";
-            number.textContent = Number(cell.dataset.index) + 1;
-            cell.appendChild(number);
-        }
-    },900);
+function resetGrid(){
+    if(!confirm("Reset today's grid? Your answers and score will be erased.")) return;
+    localStorage.removeItem(storageKey());
+    score=0;
+    completed=0;
+    document.getElementById("message").textContent="";
+    renderGrid();
 }
 
-/* -----------------------------
-   SCORING
-   ----------------------------- */
+document.getElementById("closeModal").addEventListener("click",closeModal);
 
-function calculatePoints(player){
-    const ab = numeric(player.AB);
+document.getElementById("playerModal").addEventListener("click",e=>{
+    if(e.target.id==="playerModal") closeModal();
+});
 
-    if(!Number.isFinite(ab)){
-        return 100;
-    }
+document.getElementById("resetBtn").addEventListener("click",resetGrid);
 
-    const maxAB = Math.max(
-        1,
-        ...players
-            .map(p=>numeric(p.AB))
-            .filter(Number.isFinite)
-    );
+/* =========================================================
+   LOAD
+   ========================================================= */
 
-    const obscurity = Math.max(
-        0,
-        Math.min(
-            50,
-            Math.round(50 * (1 - (ab / maxAB)))
-        )
-    );
+async function loadGame(){
+    const status=document.getElementById("status");
+    const date=easternDateKey();
 
-    return 100 + obscurity;
-}
-
-function updateScoreboard(){
-    document.getElementById("score").textContent =
-        score.toLocaleString();
-
-    document.getElementById("completed").textContent =
-        `${completed}/9`;
-}
-
-/* -----------------------------
-   INITIALIZATION
-   ----------------------------- */
-
-async function loadData(){
+    document.getElementById("dateLabel").textContent=
+        new Date(date+"T12:00:00").toLocaleDateString("en-US",{
+            weekday:"long",
+            month:"long",
+            day:"numeric",
+            year:"numeric"
+        });
 
     try{
-        document.getElementById("status").textContent =
-            "Loading BWBL player statistics...";
+        status.textContent="Loading live BWBL statistics...";
 
-        const hittingText = await fetchText(hittingURL);
-
-        players = parseCSV(hittingText)
-            .filter(player=>{
-                return (
-                    player.Name &&
-                    player.Name !== "Totals" &&
-                    Number.isFinite(numeric(player.AB))
-                );
-            });
-
-        /*
-           Build a normalized player map. Team pages are compared
-           against this list so only real BWBL players from the
-           stats source are included.
-        */
-        const playerMap = new Map();
-
-        players.forEach(player=>{
-            const key = normalizeName(player.Name);
-
-            if(key){
-                playerMap.set(key,player);
-            }
-        });
-
-        document.getElementById("status").textContent =
-            "Loading BWBL team histories...";
-
-        const loadedTeams = await Promise.all(
-            teamURLs.map(async(url,index)=>{
-                try{
-                    const html = await fetchText(url);
-
-                    const name = extractTeamName(
-                        html,
-                        teamFallbackNames[index]
-                    );
-
-                    const playerKeys = extractTeamPlayers(
-                        html,
-                        playerMap
-                    );
-
-                    return {
-                        id:url.split("/").pop(),
-                        name,
-                        url,
-                        players:new Set(playerKeys)
-                    };
-
-                }catch(error){
-                    console.error(
-                        "Unable to load team:",
-                        url,
-                        error
-                    );
-
-                    return null;
-                }
+        const [hitText,pitchText]=await Promise.all([
+            fetch(HITTING_SHEET+"&t="+Date.now(),{cache:"no-store"}).then(r=>{
+                if(!r.ok) throw new Error("Hitting spreadsheet failed");
+                return r.text();
+            }),
+            fetch(PITCHING_SHEET+"&t="+Date.now(),{cache:"no-store"}).then(r=>{
+                if(!r.ok) throw new Error("Pitching spreadsheet failed");
+                return r.text();
             })
+        ]);
+
+        hitters=parseCSV(hitText).filter(p=>
+            p.Name &&
+            !/^totals?$/i.test(p.Name)
         );
 
-        teams = loadedTeams.filter(team=>{
-            return team && team.players.size > 0;
-        });
+        pitchers=parseCSV(pitchText).filter(p=>
+            p.Name &&
+            !/^totals?$/i.test(p.Name)
+        );
 
-        if(teams.length < 3){
-            throw new Error(
-                "Fewer than 3 BWBL team pages could be loaded. " +
-                "The team pages may be blocking browser requests."
-            );
+        buildPlayers();
+
+        status.textContent="Loading live BWBL team rosters from WIFF+...";
+
+        await loadTeamData();
+
+        const playersWithTeams=[...allPlayers.values()].filter(p=>p.teams.length);
+
+        if(playersWithTeams.length<20){
+            throw new Error("Too few players were matched to the supplied WIFF+ teams.");
         }
 
-        puzzle = generatePuzzle();
+        status.textContent="Building today's grid...";
 
-        document.getElementById("dateLabel").textContent =
-            getEasternDisplayDate();
+        puzzle=generatePuzzle();
 
+        calculateCurrentScore();
         renderGrid();
 
-        document.getElementById("status").textContent =
-            "Today's grid is ready.";
+        status.textContent=
+            "Today's grid is based on the live BWBL data.";
 
     }catch(error){
-
         console.error(error);
-
-        document.getElementById("status").innerHTML =
-            `<span class="error">Unable to load today's grid.</span>`;
-
-        document.getElementById("status").title =
-            error.message || String(error);
+        status.textContent="";
+        document.getElementById("grid").innerHTML="";
+        document.getElementById("message").innerHTML=
+            `<span class="red">Unable to load today's grid.</span><br>`+
+            `<span style="font-size:14px;font-weight:normal;color:#666">`+
+            `The live BWBL spreadsheet or WIFF+ team data could not be reached. `+
+            `Please refresh the page and try again.`+
+            `</span>`;
     }
 }
 
-/* -----------------------------
-   EVENT HANDLERS
-   ----------------------------- */
-
-document.getElementById("playerSearch")
-.addEventListener("input",()=>{
-    if(!currentCell) return;
-
-    const rowCategory = puzzle.rows[currentCell.rowIndex];
-    const colCategory = puzzle.cols[currentCell.colIndex];
-
-    const validPlayers = players.filter(player=>{
-        return (
-            categoryMatchesPlayer(rowCategory,player) &&
-            categoryMatchesPlayer(colCategory,player)
-        );
-    });
-
-    renderPlayerOptions(validPlayers);
-});
-
-document.getElementById("closeModal")
-.addEventListener("click",closeModal);
-
-document.getElementById("playerModal")
-.addEventListener("click",event=>{
-    if(event.target.id === "playerModal"){
-        closeModal();
-    }
-});
-
-document.addEventListener("keydown",event=>{
-    if(event.key === "Escape"){
-        closeModal();
-    }
-});
-
-fetch("header.html")
-.then(response=>response.text())
-.then(html=>{
-    document.getElementById("header-container").innerHTML = html;
-})
-.catch(()=>{});
-
-fetch("footer.html")
-.then(response=>response.text())
-.then(html=>{
-    document.getElementById("footer-container").innerHTML = html;
-})
-.catch(()=>{});
-
-function toggleMenu(){
-    const menu = document.getElementById("dropdown-nav");
-
-    if(menu){
-        menu.classList.toggle("show");
-    }
-}
-
-loadData();
+loadGame();
 </script>
+
+<!-- GoatCounter Visitor Tracking -->
+<script data-goatcounter="https://bwbl.goatcounter.com/count"
+        async
+        src="//gc.zgo.at/count.js"></script>
 
 </body>
 </html>
