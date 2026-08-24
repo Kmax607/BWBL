@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWBL Immaculate Grid</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="bwbl-2022.png">
+
+<style>
+    :root{
+        --navy:#0b2e59;
+        --red:#ff0604;
+        --green:#27ae60;
+        --light:#f4f6f8;
+        --card:#ffffff;
+        --border:#d9dee5;
+    }
+
+    body{
+        margin:0;
+        background:var(--light);
+        font-family:Arial, Helvetica, sans-serif;
+        color:#222;
+    }
+
+    main{
+        max-width:1050px;
+        margin:35px auto 60px;
+        padding:0 18px;
+    }
+
+    .grid-title{
+        text-align:center;
+        color:var(--navy);
+        font-size:42px;
+        font-weight:900;
+        letter-spacing:1px;
+        margin:25px 0 4px;
+    }
+
+    .grid-subtitle{
+        text-align:center;
+        color:#666;
+        margin:0 0 28px;
+        font-size:17px;
+    }
+
+    .grid-info{
+        display:flex;
+        justify-content:center;
+        gap:18px;
+        flex-wrap:wrap;
+        margin-bottom:25px;
+    }
+
+    .info-box{
+        background:white;
+        border-radius:12px;
+        padding:12px 20px;
+        box-shadow:0 3px 10px rgba(0,0,0,.09);
+        text-align:center;
+        min-width:125px;
+    }
+
+    .info-label{
+        color:#777;
+        font-size:13px;
+        margin-bottom:3px;
+    }
+
+    .info-value{
+        color:var(--navy);
+        font-size:25px;
+        font-weight:800;
+    }
+
+    .grid-wrap{
+        background:white;
+        padding:18px;
+        border-radius:18px;
+        box-shadow:0 4px 15px rgba(0,0,0,.11);
+        overflow-x:auto;
+    }
+
+    .grid{
+        width:100%;
+        min-width:650px;
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:8px;
+    }
+
+    .category{
+        min-height:86px;
+        border:2px solid var(--navy);
+        border-radius:11px;
+        background:#f8fafc;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        padding:10px;
+        box-sizing:border-box;
+        font-size:15px;
+        font-weight:800;
+        color:var(--navy);
+    }
+
+    .category.stat{
+        background:#eef4fa;
+    }
+
+    .category.team{
+        background:#fff4f4;
+        border-color:#9d2523;
+        color:#7e1c1a;
+    }
+
+    .cell{
+        aspect-ratio:1 / 1;
+        min-height:170px;
+        border:2px solid var(--border);
+        border-radius:11px;
+        background:#fff;
+        cursor:pointer;
+        position:relative;
+        transition:.15s ease;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        padding:15px;
+        box-sizing:border-box;
+    }
+
+    .cell:hover{
+        transform:translateY(-2px);
+        border-color:var(--navy);
+        box-shadow:0 5px 14px rgba(0,0,0,.12);
+    }
+
+    .cell.completed{
+        cursor:default;
+        border-color:#c9ced5;
+    }
+
+    .cell.completed:hover{
+        transform:none;
+        box-shadow:none;
+    }
+
+    .cell-player{
+        font-size:18px;
+        font-weight:800;
+        color:var(--navy);
+        line-height:1.25;
+    }
+
+    .cell-points{
+        margin-top:7px;
+        font-size:15px;
+        font-weight:800;
+        color:var(--green);
+    }
+
+    .cell-total{
+        margin-top:3px;
+        color:#777;
+        font-size:12px;
+    }
+
+    .cell-number{
+        position:absolute;
+        top:7px;
+        left:9px;
+        color:#aaa;
+        font-size:11px;
+    }
+
+    .status{
+        text-align:center;
+        min-height:24px;
+        margin:18px 0 0;
+        color:#666;
+        font-size:14px;
+    }
+
+    .reset-note{
+        text-align:center;
+        color:#777;
+        font-size:13px;
+        margin-top:10px;
+    }
+
+    /* Player picker */
+    .modal{
+        display:none;
+        position:fixed;
+        z-index:1000;
+        inset:0;
+        background:rgba(0,0,0,.55);
+        align-items:center;
+        justify-content:center;
+        padding:18px;
+        box-sizing:border-box;
+    }
+
+    .modal.show{
+        display:flex;
+    }
+
+    .modal-card{
+        width:min(620px,100%);
+        max-height:85vh;
+        overflow:hidden;
+        background:white;
+        border-radius:17px;
+        box-shadow:0 15px 45px rgba(0,0,0,.3);
+        display:flex;
+        flex-direction:column;
+    }
+
+    .modal-header{
+        padding:22px 24px 15px;
+        border-bottom:1px solid #e5e5e5;
+    }
+
+    .modal-header h2{
+        margin:0 0 6px;
+        color:var(--navy);
+        font-size:24px;
+    }
+
+    .modal-header p{
+        margin:0;
+        color:#777;
+        font-size:14px;
+    }
+
+    .search{
+        margin:15px 20px 10px;
+        width:calc(100% - 40px);
+        box-sizing:border-box;
+        padding:13px 15px;
+        border:2px solid #d7dce2;
+        border-radius:10px;
+        font-size:16px;
+        outline:none;
+    }
+
+    .search:focus{
+        border-color:var(--navy);
+    }
+
+    .player-list{
+        overflow-y:auto;
+        padding:5px 20px 18px;
+    }
+
+    .player-option{
+        width:100%;
+        border:1px solid #e1e4e8;
+        background:#fafbfc;
+        border-radius:9px;
+        padding:12px 14px;
+        margin:5px 0;
+        text-align:left;
+        cursor:pointer;
+        font-size:15px;
+    }
+
+    .player-option:hover{
+        background:#eef4fa;
+        border-color:var(--navy);
+    }
+
+    .player-option small{
+        display:block;
+        color:#888;
+        margin-top:3px;
+    }
+
+    .close-btn{
+        margin:0 20px 20px;
+        border:none;
+        background:#e5e7eb;
+        color:#333;
+        border-radius:9px;
+        padding:11px;
+        cursor:pointer;
+        font-weight:700;
+    }
+
+    .score-summary{
+        margin-top:25px;
+        background:white;
+        border-radius:14px;
+        padding:20px;
+        text-align:center;
+        box-shadow:0 3px 10px rgba(0,0,0,.08);
+    }
+
+    .score-summary h2{
+        margin:0 0 8px;
+        color:var(--navy);
+    }
+
+    .score-summary strong{
+        color:var(--red);
+    }
+
+    .error{
+        color:#c0392b;
+        font-weight:700;
+    }
+
+    @media(max-width:700px){
+        .grid-title{
+            font-size:31px;
+        }
+
+        .grid-wrap{
+            padding:10px;
+        }
+
+        .grid{
+            min-width:585px;
+            gap:5px;
+        }
+
+        .category{
+            min-height:76px;
+            font-size:12px;
+            padding:7px;
+        }
+
+        .cell{
+            min-height:145px;
+            padding:8px;
+        }
+
+        .cell-player{
+            font-size:15px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="header-container"></div>
+
+<main>
+    <h1 class="grid-title">BWBL Immaculate Grid</h1>
+    <p class="grid-subtitle" id="dateLabel">Loading today's challenge...</p>
+
+    <div class="grid-info">
+        <div class="info-box">
+            <div class="info-label">Score</div>
+            <div class="info-value" id="score">0</div>
+        </div>
+
+        <div class="info-box">
+            <div class="info-label">Completed</div>
+            <div class="info-value" id="completed">0/9</div>
+        </div>
+    </div>
+
+    <div class="grid-wrap">
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="status" id="status">Loading player and team data...</div>
+    <div class="reset-note">A new BWBL grid is generated every day at 12:00 AM Eastern Time.</div>
+
+    <div class="score-summary" id="summary" style="display:none;">
+        <h2>Grid Complete!</h2>
+        <div>You scored <strong id="finalScore">0</strong> points.</div>
+    </div>
+</main>
+
+<div class="modal" id="playerModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>Choose a player</h2>
+            <p id="modalHint">Enter a player's name.</p>
+        </div>
+
+        <input
+            id="playerSearch"
+            class="search"
+            type="text"
+            autocomplete="off"
+            placeholder="Search players..."
+        >
+
+        <div class="player-list" id="playerList"></div>
+
+        <button class="close-btn" id="closeModal">Cancel</button>
+    </div>
+</div>
+
+<div id="footer-container"></div>
+
+<script>
+/* ============================================================
+   BWBL IMMACULATE GRID
+   ============================================================
+
+   DATA SOURCES
+   - Hitting data: same Google Sheet used by player-quiz.html
+   - Team membership: current franchise/team pages on WIFF+
+   - Team pages are fetched directly first, then through a public
+     CORS fallback if the browser blocks cross-origin requests.
+
+   The puzzle seed is based on the Eastern Time calendar date,
+   so everyone gets the same generated grid for the day.
+   ============================================================ */
+
+const hittingURL =
+    "https://docs.google.com/spreadsheets/d/10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM/export?format=csv&gid=1351179410&t=" + Date.now();
+
+const teamURLs = [
+    "https://wiffplus.com/leagues/42/teams/291",
+    "https://wiffplus.com/leagues/42/teams/290",
+    "https://wiffplus.com/leagues/42/teams/287",
+    "https://wiffplus.com/leagues/42/teams/288",
+    "https://wiffplus.com/leagues/42/teams/294",
+    "https://wiffplus.com/leagues/42/teams/289",
+    "https://wiffplus.com/leagues/42/teams/293",
+    "https://wiffplus.com/leagues/42/teams/292",
+    "https://wiffplus.com/leagues/42/teams/299",
+    "https://wiffplus.com/leagues/42/teams/410",
+    "https://wiffplus.com/leagues/42/teams/409",
+    "https://wiffplus.com/leagues/42/teams/411",
+    "https://wiffplus.com/leagues/42/teams/444"
+];
+
+const teamFallbackNames = [
+    "Team 291",
+    "Team 290",
+    "Team 287",
+    "Team 288",
+    "Team 294",
+    "Team 289",
+    "Team 293",
+    "Team 292",
+    "Team 299",
+    "Team 410",
+    "Team 409",
+    "Team 411",
+    "Team 444"
+];
+
+let players = [];
+let teams = [];
+let puzzle = null;
+let currentCell = null;
+let score = 0;
+let completed = 0;
+let gameFinished = false;
+
+/* -----------------------------
+   BASIC UTILITIES
+   ----------------------------- */
+
+function normalizeName(value){
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+}
+
+function numeric(value){
+    if(value === undefined || value === null || value === "") return NaN;
+
+    const n = parseFloat(
+        String(value)
+            .replace(/,/g,"")
+            .replace("%","")
+            .trim()
+    );
+
+    return Number.isFinite(n) ? n : NaN;
+}
+
+function randomHash(seed){
+    let h = 2166136261 >>> 0;
+
+    for(let i=0;i<seed.length;i++){
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h,16777619);
+    }
+
+    return h >>> 0;
+}
+
+function seededRandom(seed){
+    let state = randomHash(seed);
+
+    return function(){
+        state += 0x6D2B79F5;
+        let t = state;
+
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+function shuffle(array, rng){
+    const copy = [...array];
+
+    for(let i=copy.length-1;i>0;i--){
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i],copy[j]] = [copy[j],copy[i]];
+    }
+
+    return copy;
+}
+
+function getEasternDateKey(){
+    return new Intl.DateTimeFormat("en-CA",{
+        timeZone:"America/New_York",
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
+    }).format(new Date());
+}
+
+function getEasternDisplayDate(){
+    return new Intl.DateTimeFormat("en-US",{
+        timeZone:"America/New_York",
+        weekday:"long",
+        month:"long",
+        day:"numeric",
+        year:"numeric"
+    }).format(new Date());
+}
+
+/* -----------------------------
+   CSV PARSER
+   ----------------------------- */
+
+function parseCSV(text){
+    const rows = [];
+    let row = [];
+    let value = "";
+    let insideQuotes = false;
+
+    for(let i=0;i<text.length;i++){
+        const ch = text[i];
+        const next = text[i+1];
+
+        if(ch === '"' && insideQuotes && next === '"'){
+            value += '"';
+            i++;
+            continue;
+        }
+
+        if(ch === '"'){
+            insideQuotes = !insideQuotes;
+            continue;
+        }
+
+        if(ch === "," && !insideQuotes){
+            row.push(value);
+            value = "";
+            continue;
+        }
+
+        if((ch === "\n" || ch === "\r") && !insideQuotes){
+            if(ch === "\r" && next === "\n") i++;
+
+            row.push(value);
+            value = "";
+
+            if(row.some(v => String(v).trim() !== "")){
+                rows.push(row);
+            }
+
+            row = [];
+            continue;
+        }
+
+        value += ch;
+    }
+
+    if(value !== "" || row.length){
+        row.push(value);
+        rows.push(row);
+    }
+
+    if(!rows.length) return [];
+
+    const headers = rows[0].map(h => String(h).trim());
+
+    return rows.slice(1).map(values=>{
+        const obj = {};
+
+        headers.forEach((header,index)=>{
+            obj[header] = values[index] !== undefined
+                ? String(values[index]).trim()
+                : "";
+        });
+
+        return obj;
+    });
+}
+
+/* -----------------------------
+   FETCHING
+   ----------------------------- */
+
+async function fetchText(url){
+    const attempts = [
+        url,
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+        "https://corsproxy.io/?url=" + encodeURIComponent(url)
+    ];
+
+    let lastError = null;
+
+    for(const attempt of attempts){
+        try{
+            const response = await fetch(attempt,{cache:"no-store"});
+
+            if(!response.ok){
+                throw new Error("HTTP " + response.status);
+            }
+
+            const text = await response.text();
+
+            if(text && text.length > 50){
+                return text;
+            }
+
+        }catch(error){
+            lastError = error;
+        }
+    }
+
+    throw lastError || new Error("Unable to load " + url);
+}
+
+/* -----------------------------
+   TEAM PAGE PARSING
+   ----------------------------- */
+
+function extractTeamName(html,fallback){
+    const doc = new DOMParser().parseFromString(html,"text/html");
+
+    const title = (doc.querySelector("title")?.textContent || "")
+        .replace(/\s*\|\s*WIFF\+.*$/i,"")
+        .trim();
+
+    if(title && !/^WIFF\+$/i.test(title)){
+        return title;
+    }
+
+    const headings = [...doc.querySelectorAll("h1,h2,h3")];
+
+    for(const heading of headings){
+        const text = heading.textContent.trim();
+
+        if(
+            text &&
+            !/team stats/i.test(text) &&
+            !/franchise record/i.test(text) &&
+            text.length < 80
+        ){
+            return text;
+        }
+    }
+
+    return fallback;
+}
+
+function extractTeamPlayers(html, playerMap){
+    const doc = new DOMParser().parseFromString(html,"text/html");
+    const found = new Set();
+
+    const addCandidate = value=>{
+        const key = normalizeName(value);
+
+        if(!key) return;
+
+        if(playerMap.has(key)){
+            found.add(key);
+            return;
+        }
+
+        /* Some pages put a player name in a cell with extra text.
+           Try exact matching against the known BWBL player list. */
+        for(const [knownKey] of playerMap){
+            if(
+                key === knownKey ||
+                key.startsWith(knownKey + " ") ||
+                key.endsWith(" " + knownKey)
+            ){
+                found.add(knownKey);
+            }
+        }
+    };
+
+    const rows = [...doc.querySelectorAll("table tr")];
+
+    rows.forEach(row=>{
+        const cells = [...row.querySelectorAll("th,td")];
+
+        cells.forEach(cell=>{
+            addCandidate(cell.textContent.trim());
+        });
+    });
+
+    /* Fallback: inspect links/buttons if the page uses a non-table
+       roster layout. */
+    [...doc.querySelectorAll("a,button")].forEach(el=>{
+        addCandidate(el.textContent.trim());
+    });
+
+    return [...found];
+}
+
+/* -----------------------------
+   STAT CATEGORY GENERATION
+   ----------------------------- */
+
+function makeStatCategory(label, column, predicate){
+    return {
+        type:"stat",
+        label,
+        column,
+        test:predicate
+    };
+}
+
+function buildStatCategories(){
+    const categories = [];
+
+    const values = players
+        .map(p=>numeric(p.AB))
+        .filter(Number.isFinite);
+
+    const maxAB = values.length ? Math.max(...values) : 0;
+
+    /*
+       These are intentionally broad enough to produce many possible
+       daily combinations. The puzzle generator later tests every
+       combination against the actual team/player data and only keeps
+       combinations where all 9 intersections have an answer.
+    */
+
+    const fixed = [
+        makeStatCategory(
+            "Batting average under .300",
+            "AVG",
+            p=>numeric(p.AVG) < 0.300
+        ),
+
+        makeStatCategory(
+            "Batting average .300 or higher",
+            "AVG",
+            p=>numeric(p.AVG) >= 0.300
+        ),
+
+        makeStatCategory(
+            "10+ home runs",
+            "HR",
+            p=>numeric(p.HR) >= 10
+        ),
+
+        makeStatCategory(
+            "25+ home runs",
+            "HR",
+            p=>numeric(p.HR) >= 25
+        ),
+
+        makeStatCategory(
+            "50+ home runs",
+            "HR",
+            p=>numeric(p.HR) >= 50
+        ),
+
+        makeStatCategory(
+            "100+ hits",
+            "H",
+            p=>numeric(p.H) >= 100
+        ),
+
+        makeStatCategory(
+            "250+ hits",
+            "H",
+            p=>numeric(p.H) >= 250
+        ),
+
+        makeStatCategory(
+            "500+ hits",
+            "H",
+            p=>numeric(p.H) >= 500
+        ),
+
+        makeStatCategory(
+            "50+ RBIs",
+            "RBI",
+            p=>numeric(p.RBI) >= 50
+        ),
+
+        makeStatCategory(
+            "100+ RBIs",
+            "RBI",
+            p=>numeric(p.RBI) >= 100
+        ),
+
+        makeStatCategory(
+            "250+ RBIs",
+            "RBI",
+            p=>numeric(p.RBI) >= 250
+        ),
+
+        makeStatCategory(
+            "50+ runs",
+            "R",
+            p=>numeric(p.R) >= 50
+        ),
+
+        makeStatCategory(
+            "100+ runs",
+            "R",
+            p=>numeric(p.R) >= 100
+        ),
+
+        makeStatCategory(
+            "250+ runs",
+            "R",
+            p=>numeric(p.R) >= 250
+        ),
+
+        makeStatCategory(
+            "50+ walks",
+            "BB",
+            p=>numeric(p.BB) >= 50
+        ),
+
+        makeStatCategory(
+            "100+ walks",
+            "BB",
+            p=>numeric(p.BB) >= 100
+        ),
+
+        makeStatCategory(
+            "250+ strikeouts",
+            "K",
+            p=>numeric(p.K) >= 250
+        ),
+
+        makeStatCategory(
+            "500+ strikeouts",
+            "K",
+            p=>numeric(p.K) >= 500
+        ),
+
+        makeStatCategory(
+            "50+ doubles",
+            "2B",
+            p=>numeric(p["2B"]) >= 50
+        ),
+
+        makeStatCategory(
+            "100+ doubles",
+            "2B",
+            p=>numeric(p["2B"]) >= 100
+        ),
+
+        makeStatCategory(
+            "10+ triples",
+            "3B",
+            p=>numeric(p["3B"]) >= 10
+        ),
+
+        makeStatCategory(
+            "25+ triples",
+            "3B",
+            p=>numeric(p["3B"]) >= 25
+        )
+    ];
+
+    /* Add a few data-relative categories. These make the possible
+       daily grids less repetitive without making the categories
+       impossible to solve. */
+    if(maxAB > 0){
+        const ab250 = Math.round(maxAB * .25);
+        const ab500 = Math.round(maxAB * .50);
+
+        categories.push(
+            makeStatCategory(
+                `${ab250.toLocaleString()}+ at-bats`,
+                "AB",
+                p=>numeric(p.AB) >= ab250
+            ),
+            makeStatCategory(
+                `${ab500.toLocaleString()}+ at-bats`,
+                "AB",
+                p=>numeric(p.AB) >= ab500
+            )
+        );
+    }
+
+    return [...fixed,...categories];
+}
+
+/* -----------------------------
+   PUZZLE VALIDATION
+   ----------------------------- */
+
+function playerMatchesStat(player,stat){
+    try{
+        return stat.test(player);
+    }catch{
+        return false;
+    }
+}
+
+function intersectionPlayers(stat,team){
+    return players.filter(player=>{
+        const key = normalizeName(player.Name);
+
+        return (
+            team.players.has(key) &&
+            playerMatchesStat(player,stat)
+        );
+    });
+}
+
+function hasValidGrid(statCategories,teamCategories){
+    for(const stat of statCategories){
+        for(const team of teamCategories){
+            if(intersectionPlayers(stat,team).length === 0){
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+function generatePuzzle(){
+    const seed = getEasternDateKey();
+    const rng = seededRandom("BWBL-IMM-GRID-" + seed);
+
+    const statPool = shuffle(buildStatCategories(),rng);
+    const teamPool = shuffle(teams,rng);
+
+    /*
+       Try random combinations first. Because categories are checked
+       against the live player/team data, every accepted grid has at
+       least one correct player in every box.
+    */
+    for(let attempt=0;attempt<5000;attempt++){
+
+        const statCategories = shuffle(statPool,rng).slice(0,3);
+        const teamCategories = shuffle(teamPool,rng).slice(0,3);
+
+        if(!hasValidGrid(statCategories,teamCategories)){
+            continue;
+        }
+
+        const statFirst = rng() < .5;
+
+        const rows = statFirst
+            ? shuffle(statCategories,rng)
+            : shuffle(teamCategories,rng);
+
+        const cols = statFirst
+            ? shuffle(teamCategories,rng)
+            : shuffle(statCategories,rng);
+
+        return {
+            seed,
+            statFirst,
+            rows,
+            cols
+        };
+    }
+
+    /*
+       Deterministic fallback. We still test every combination and
+       choose the first valid one, rather than ever showing a grid
+       containing an impossible square.
+    */
+    for(let i=0;i<statPool.length;i++){
+        for(let j=i+1;j<statPool.length;j++){
+            for(let k=j+1;k<statPool.length;k++){
+
+                const statCategories = [
+                    statPool[i],
+                    statPool[j],
+                    statPool[k]
+                ];
+
+                for(let a=0;a<teamPool.length;a++){
+                    for(let b=a+1;b<teamPool.length;b++){
+                        for(let c=b+1;c<teamPool.length;c++){
+
+                            const teamCategories = [
+                                teamPool[a],
+                                teamPool[b],
+                                teamPool[c]
+                            ];
+
+                            if(hasValidGrid(statCategories,teamCategories)){
+                                return {
+                                    seed,
+                                    statFirst:true,
+                                    rows:statCategories,
+                                    cols:teamCategories
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    throw new Error(
+        "No valid 3x3 grid could be generated from the current data."
+    );
+}
+
+/* -----------------------------
+   RENDERING
+   ----------------------------- */
+
+function categoryLabel(category){
+    return category.label || category.name || "Category";
+}
+
+function renderGrid(){
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    const corner = document.createElement("div");
+    corner.className = "category";
+    corner.textContent = "BWBL";
+    grid.appendChild(corner);
+
+    puzzle.cols.forEach(category=>{
+        const el = document.createElement("div");
+
+        el.className =
+            "category " +
+            (category.type === "stat" ? "stat" : "team");
+
+        el.textContent = categoryLabel(category);
+        grid.appendChild(el);
+    });
+
+    puzzle.rows.forEach((rowCategory,rowIndex)=>{
+
+        const rowHeader = document.createElement("div");
+
+        rowHeader.className =
+            "category " +
+            (rowCategory.type === "stat" ? "stat" : "team");
+
+        rowHeader.textContent = categoryLabel(rowCategory);
+
+        grid.appendChild(rowHeader);
+
+        puzzle.cols.forEach((colCategory,colIndex)=>{
+
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+            cell.dataset.index = rowIndex * 3 + colIndex;
+
+            const number = document.createElement("div");
+            number.className = "cell-number";
+            number.textContent = rowIndex * 3 + colIndex + 1;
+
+            cell.appendChild(number);
+
+            cell.addEventListener("click",()=>{
+                if(!cell.classList.contains("completed") && !gameFinished){
+                    openPlayerPicker(rowIndex,colIndex,cell);
+                }
+            });
+
+            grid.appendChild(cell);
+        });
+    });
+}
+
+/* -----------------------------
+   PLAYER PICKER
+   ----------------------------- */
+
+function openPlayerPicker(rowIndex,colIndex,cell){
+    currentCell = {
+        rowIndex,
+        colIndex,
+        cell
+    };
+
+    const rowCategory = puzzle.rows[rowIndex];
+    const colCategory = puzzle.cols[colIndex];
+
+    const validPlayers = players.filter(player=>{
+        return (
+            categoryMatchesPlayer(rowCategory,player) &&
+            categoryMatchesPlayer(colCategory,player)
+        );
+    });
+
+    if(!validPlayers.length){
+        return;
+    }
+
+    document.getElementById("modalHint").textContent =
+        `${categoryLabel(rowCategory)} + ${categoryLabel(colCategory)}`;
+
+    const search = document.getElementById("playerSearch");
+    search.value = "";
+
+    renderPlayerOptions(validPlayers);
+
+    document.getElementById("playerModal").classList.add("show");
+
+    setTimeout(()=>search.focus(),50);
+}
+
+function categoryMatchesPlayer(category,player){
+    if(category.type === "stat"){
+        return playerMatchesStat(player,category);
+    }
+
+    return category.players.has(normalizeName(player.Name));
+}
+
+function renderPlayerOptions(validPlayers){
+    const list = document.getElementById("playerList");
+    const query = normalizeName(
+        document.getElementById("playerSearch").value
+    );
+
+    const filtered = validPlayers
+        .filter(player=>{
+            if(!query) return true;
+
+            return normalizeName(player.Name).includes(query);
+        })
+        .sort((a,b)=>a.Name.localeCompare(b.Name))
+        .slice(0,80);
+
+    list.innerHTML = "";
+
+    if(!filtered.length){
+        list.innerHTML =
+            '<div style="padding:15px;color:#777;">No matching players.</div>';
+
+        return;
+    }
+
+    filtered.forEach(player=>{
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "player-option";
+
+        const ab = numeric(player.AB);
+
+        button.innerHTML =
+            `<strong>${escapeHTML(player.Name)}</strong>` +
+            `<small>All-time AB: ${Number.isFinite(ab) ? ab.toLocaleString() : "N/A"}</small>`;
+
+        button.addEventListener("click",()=>{
+            submitPlayer(player);
+        });
+
+        list.appendChild(button);
+    });
+}
+
+function escapeHTML(value){
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function closeModal(){
+    document.getElementById("playerModal").classList.remove("show");
+    currentCell = null;
+}
+
+function submitPlayer(player){
+    if(!currentCell || gameFinished) return;
+
+    const {rowIndex,colIndex,cell} = currentCell;
+
+    const rowCategory = puzzle.rows[rowIndex];
+    const colCategory = puzzle.cols[colIndex];
+
+    const correct =
+        categoryMatchesPlayer(rowCategory,player) &&
+        categoryMatchesPlayer(colCategory,player);
+
+    closeModal();
+
+    if(!correct){
+        showIncorrect(cell,player);
+        return;
+    }
+
+    const points = calculatePoints(player);
+
+    score += points;
+    completed++;
+
+    cell.classList.add("completed");
+
+    cell.innerHTML = `
+        <div class="cell-player">${escapeHTML(player.Name)}</div>
+        <div class="cell-points">+${points} points</div>
+        <div class="cell-total">100 base + ${points - 100} obscurity</div>
+    `;
+
+    updateScoreboard();
+
+    if(completed === 9){
+        gameFinished = true;
+
+        document.getElementById("finalScore").textContent =
+            score.toLocaleString();
+
+        document.getElementById("summary").style.display = "block";
+
+        document.getElementById("status").textContent =
+            "Perfect grid! All 9 squares completed.";
+    }else{
+        document.getElementById("status").textContent =
+            `${completed}/9 squares completed.`;
+    }
+}
+
+function showIncorrect(cell,player){
+    cell.style.borderColor = "#c0392b";
+
+    cell.innerHTML = `
+        <div class="cell-player" style="color:#c0392b;">
+            ${escapeHTML(player.Name)}
+        </div>
+        <div class="cell-points" style="color:#c0392b;">
+            Not valid
+        </div>
+    `;
+
+    setTimeout(()=>{
+        if(!cell.classList.contains("completed")){
+            cell.style.borderColor = "";
+            cell.innerHTML = "";
+            const number = document.createElement("div");
+            number.className = "cell-number";
+            number.textContent = Number(cell.dataset.index) + 1;
+            cell.appendChild(number);
+        }
+    },900);
+}
+
+/* -----------------------------
+   SCORING
+   ----------------------------- */
+
+function calculatePoints(player){
+    const ab = numeric(player.AB);
+
+    if(!Number.isFinite(ab)){
+        return 100;
+    }
+
+    const maxAB = Math.max(
+        1,
+        ...players
+            .map(p=>numeric(p.AB))
+            .filter(Number.isFinite)
+    );
+
+    const obscurity = Math.max(
+        0,
+        Math.min(
+            50,
+            Math.round(50 * (1 - (ab / maxAB)))
+        )
+    );
+
+    return 100 + obscurity;
+}
+
+function updateScoreboard(){
+    document.getElementById("score").textContent =
+        score.toLocaleString();
+
+    document.getElementById("completed").textContent =
+        `${completed}/9`;
+}
+
+/* -----------------------------
+   INITIALIZATION
+   ----------------------------- */
+
+async function loadData(){
+
+    try{
+        document.getElementById("status").textContent =
+            "Loading BWBL player statistics...";
+
+        const hittingText = await fetchText(hittingURL);
+
+        players = parseCSV(hittingText)
+            .filter(player=>{
+                return (
+                    player.Name &&
+                    player.Name !== "Totals" &&
+                    Number.isFinite(numeric(player.AB))
+                );
+            });
+
+        /*
+           Build a normalized player map. Team pages are compared
+           against this list so only real BWBL players from the
+           stats source are included.
+        */
+        const playerMap = new Map();
+
+        players.forEach(player=>{
+            const key = normalizeName(player.Name);
+
+            if(key){
+                playerMap.set(key,player);
+            }
+        });
+
+        document.getElementById("status").textContent =
+            "Loading BWBL team histories...";
+
+        const loadedTeams = await Promise.all(
+            teamURLs.map(async(url,index)=>{
+                try{
+                    const html = await fetchText(url);
+
+                    const name = extractTeamName(
+                        html,
+                        teamFallbackNames[index]
+                    );
+
+                    const playerKeys = extractTeamPlayers(
+                        html,
+                        playerMap
+                    );
+
+                    return {
+                        id:url.split("/").pop(),
+                        name,
+                        url,
+                        players:new Set(playerKeys)
+                    };
+
+                }catch(error){
+                    console.error(
+                        "Unable to load team:",
+                        url,
+                        error
+                    );
+
+                    return null;
+                }
+            })
+        );
+
+        teams = loadedTeams.filter(team=>{
+            return team && team.players.size > 0;
+        });
+
+        if(teams.length < 3){
+            throw new Error(
+                "Fewer than 3 BWBL team pages could be loaded. " +
+                "The team pages may be blocking browser requests."
+            );
+        }
+
+        puzzle = generatePuzzle();
+
+        document.getElementById("dateLabel").textContent =
+            getEasternDisplayDate();
+
+        renderGrid();
+
+        document.getElementById("status").textContent =
+            "Today's grid is ready.";
+
+    }catch(error){
+
+        console.error(error);
+
+        document.getElementById("status").innerHTML =
+            `<span class="error">Unable to load today's grid.</span>`;
+
+        document.getElementById("status").title =
+            error.message || String(error);
+    }
+}
+
+/* -----------------------------
+   EVENT HANDLERS
+   ----------------------------- */
+
+document.getElementById("playerSearch")
+.addEventListener("input",()=>{
+    if(!currentCell) return;
+
+    const rowCategory = puzzle.rows[currentCell.rowIndex];
+    const colCategory = puzzle.cols[currentCell.colIndex];
+
+    const validPlayers = players.filter(player=>{
+        return (
+            categoryMatchesPlayer(rowCategory,player) &&
+            categoryMatchesPlayer(colCategory,player)
+        );
+    });
+
+    renderPlayerOptions(validPlayers);
+});
+
+document.getElementById("closeModal")
+.addEventListener("click",closeModal);
+
+document.getElementById("playerModal")
+.addEventListener("click",event=>{
+    if(event.target.id === "playerModal"){
+        closeModal();
+    }
+});
+
+document.addEventListener("keydown",event=>{
+    if(event.key === "Escape"){
+        closeModal();
+    }
+});
+
+fetch("header.html")
+.then(response=>response.text())
+.then(html=>{
+    document.getElementById("header-container").innerHTML = html;
+})
+.catch(()=>{});
+
+fetch("footer.html")
+.then(response=>response.text())
+.then(html=>{
+    document.getElementById("footer-container").innerHTML = html;
+})
+.catch(()=>{});
+
+function toggleMenu(){
+    const menu = document.getElementById("dropdown-nav");
+
+    if(menu){
+        menu.classList.toggle("show");
+    }
+}
+
+loadData();
+</script>
+
+</body>
+</html>
