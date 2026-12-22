@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWBL Roster Builder</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="bwbl-2022.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--red:#f60404;--blue:#1267a5;--ink:#252525;--muted:#666;--paper:#fff;--line:#dedede;--bg:#f0f0f0}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;padding:0;background:var(--bg);color:var(--ink)}
+.page-wrap{width:min(1120px,94%);margin:0 auto 34px}
+.game-heading{text-align:center;margin:25px 0 20px}
+.subtitle{font-family:"Bebas Neue",sans-serif;text-align:center;margin-top:6px;font-size:1.15rem;letter-spacing:5px;color:#666}
+.big-t{font-family:"Bebas Neue",sans-serif;font-size:clamp(2.7rem,7vw,4rem);text-align:center;margin:4px 0;color:#333;letter-spacing:3px;line-height:1;text-shadow:0 2px 8px rgba(255,6,4,.25);font-weight:400}
+.intro{max-width:700px;margin:10px auto 0;text-align:center;color:#555;line-height:1.5}
+.panel{background:#fff;border:1px solid #e0e0e0;border-radius:13px;padding:clamp(15px,3vw,25px);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.eyebrow{font-family:"Bebas Neue",sans-serif;letter-spacing:2px;color:#777;font-size:1.15rem}
+.budget{font-weight:800;font-size:1.1rem;background:#f4f4f4;border-radius:9px;padding:9px 13px}
+.budget strong{color:var(--red)}
+.progress{height:8px;background:#e9e9e9;border-radius:20px;overflow:hidden;margin:0 0 19px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#ed1717,#f4a000);transition:width .25s}
+.round-title{font-family:"Bebas Neue",sans-serif;font-size:2rem;letter-spacing:1.5px;margin:0 0 4px}
+.round-help{color:#666;margin:0 0 16px;line-height:1.4}
+.options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.player-option{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 10px;text-align:left;cursor:pointer;min-width:0;transition:.15s;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.player-option:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 4px 12px #00000012}
+.player-option:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.price{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;letter-spacing:1px;color:var(--red);line-height:1}
+.player-name{font-weight:800;font-size:.94rem;line-height:1.2;overflow-wrap:anywhere}
+.player-stat{font-size:.8rem;color:#666;line-height:1.35}
+.pick-label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:#888;margin-top:auto}
+button{font:inherit}
+.primary,.secondary{border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+.primary{background:#c9141b;color:#fff}
+.primary:hover{background:#a90f15}
+.secondary{background:#e9e9e9;color:#333}
+.secondary:hover{background:#ddd}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.notice{font-size:.86rem;color:#666;margin-top:13px;line-height:1.4}
+.roster-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:17px}
+.roster-chip{background:#f6f6f6;border-radius:8px;padding:9px;min-width:0}
+.roster-chip small{display:block;color:#777;text-transform:uppercase;letter-spacing:.7px;font-size:.66rem;margin-bottom:4px}
+.roster-chip strong{display:block;font-size:.8rem;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.loading{text-align:center;padding:35px 15px;color:#555}
+.error{background:#fff0f0;border:1px solid #e8bcbc;color:#8c1717;padding:14px;border-radius:9px;line-height:1.45}
+.results-head{text-align:center;margin-bottom:12px}
+.grade{font-family:"Bebas Neue",sans-serif;font-size:4rem;line-height:1;color:#c9141b;margin:3px 0}
+.grade-label{font-weight:800;letter-spacing:2px;color:#555}
+.record{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:1px}
+.playoff{font-weight:800;color:#155c8d;margin-top:2px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.roster-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.roster-table th,.roster-table td{padding:7px 5px;border-bottom:1px solid #e8e8e8;text-align:left}
+.roster-table th{font-size:.68rem;text-transform:uppercase;letter-spacing:.7px;color:#777}
+.roster-table td:last-child,.roster-table th:last-child{text-align:right}
+.role{font-weight:800}
+.result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.result-foot{text-align:center;color:#777;font-size:.72rem;margin-top:12px}
+#footer-container{margin-top:35px}
+@media(max-width:760px){.options{grid-template-columns:repeat(2,minmax(0,1fr))}.player-option:last-child{grid-column:span 2}.roster-strip{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:1fr 1fr;gap:7px}.page-wrap{width:94%}.results-head{margin-bottom:5px}.results .roster-table th,.roster-table td{padding:5px 3px}.roster-table{font-size:.7rem}.roster-table th{font-size:.58rem}.result-actions{margin-top:10px}.result-foot{margin-top:7px}}
+@media(max-width:420px){.options{gap:7px}.player-option{padding:10px 9px}.player-name{font-size:.86rem}.player-stat{font-size:.74rem}.panel{padding:13px}.grade{font-size:3.3rem}.record{font-size:2rem}.roster-table{font-size:.74rem}}
+@media print{body{background:#fff}.page-wrap{width:100%;margin:0}.panel{box-shadow:none}.result-actions,#footer-container,header,nav{display:none!important}}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1009184751283570" crossorigin="anonymous"></script>
+</head>
+<body>
+<script src="header.js"></script>
+<main class="page-wrap">
+  <div class="game-heading" id="game-heading">
+    <div class="subtitle">Diamond City Sports</div>
+    <h1 class="big-t">BWBL Roster Builder</h1>
+    <div class="subtitle">Build Your 20-Game Champion</div>
+    <p class="intro">Draft five hitters and three pitchers using real BWBL career stats. Build the best roster you can without going over your $15 budget.</p>
+  </div>
+
+  <section id="loading" class="panel loading">Loading the latest BWBL career stats...</section>
+  <section id="error" class="panel error hidden"></section>
+
+  <section id="draft" class="panel hidden">
+    <div class="topline">
+      <div class="eyebrow" id="round-count">ROUND 1 OF 8</div>
+      <div class="budget">Budget: <strong id="budget-left">$15</strong> left</div>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <h2 class="round-title" id="round-title"></h2>
+    <p class="round-help" id="round-help"></p>
+    <div class="options" id="options"></div>
+    <div class="notice" id="draft-notice">Each player can only be drafted once. Prices are based on career-stat rankings for this role.</div>
+    <div class="roster-strip" id="roster-strip"></div>
+  </section>
+
+  <section id="results" class="panel hidden"></section>
+</main>
+<div id="footer-container"></div>
+<script>
+(() => {
+"use strict";
+const SHEET_ID = "10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM";
+const HITTING_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1351179410`;
+const PITCHING_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1341972330`;
+const ROUNDS = [
+ {slot:"Leadoff",type:"hitter",metric:"AVG",label:"Career batting average",key:"AVG",help:"Find a table-setter who gets on base and puts the ball in play."},
+ {slot:"2 Hitter",type:"hitter",metric:"H",label:"Career hits",key:"H",help:"A reliable bat with a long track record of getting hits."},
+ {slot:"3 Hitter",type:"hitter",metric:"OPS",label:"Career OPS",key:"OPS",help:"Your best all-around offensive profile belongs near the top."},
+ {slot:"Cleanup",type:"hitter",metric:"HR",label:"Career home runs",key:"HR",help:"Bring the power. This spot is built for run production."},
+ {slot:"End of Order",type:"hitter",metric:"AVG",label:"Career batting average",key:"AVG",help:"Find value late in the lineup without overspending."},
+ {slot:"Ace",type:"pitcher",metric:"IP",label:"Career innings pitched",key:"IP",help:"Your workhorse starter. More career innings means a deeper body of work."},
+ {slot:"Reliever",type:"pitcher",metric:"K",label:"Career strikeouts",key:"K",help:"A high-strikeout arm to bridge the middle innings."},
+ {slot:"Closer",type:"pitcher",metric:"K",label:"Career strikeouts",key:"K",help:"Finish games with an arm that can miss bats."}
+];
+const state={players:[],round:0,budget:15,roster:[],completed:false};
+const $=id=>document.getElementById(id);
+function parseCSV(text){
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(c==='"'&&quoted&&n==='"'){cell+='"';i++}
+  else if(c==='"'){quoted=!quoted}
+  else if(c===','&&!quoted){row.push(cell);cell=""}
+  else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}
+  else cell+=c;
+ }
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ const headers=(rows.shift()||[]).map(x=>x.trim().replace(/^\uFEFF/,""));
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??"").trim()])));
+}
+function num(v){if(v===undefined||v===null||v==="")return 0;return Number(String(v).replace(/,/g,"").replace(/%/g,""))||0}
+function cleanName(v){return String(v||"").replace(/\u00a0/g," ").replace(/\s+/g," ").trim()}
+function normalizeHitter(p){
+ const obp=num(p.OBP),avg=num(p.AVG),tb=num(p.TB),ab=num(p.AB),bb=num(p.BB);
+ const ops=obp+(ab?tb/ab:0);
+ return {...p,name:cleanName(p.Name),type:"hitter",GP:num(p.GP),AB:ab,H:num(p.H),AVG:avg,HR:num(p.HR),OPS:ops,OBP:obp,TB:tb};
+}
+function normalizePitcher(p){return {...p,name:cleanName(p.Name),type:"pitcher",IP:num(p.IP),K:num(p.K),ERA:num(p.ERA),WHIP:num(p.WHIP)}}
+async function loadData(){
+ const [hr,pr]=await Promise.all([fetch(HITTING_URL,{cache:"no-store"}),fetch(PITCHING_URL,{cache:"no-store"})]);
+ if(!hr.ok||!pr.ok)throw new Error("Google Sheets could not be reached. Make sure both stats tabs are accessible as CSV exports.");
+ const [ht,pt]=await Promise.all([hr.text(),pr.text()]);
+ if(ht.trim().startsWith("<")||pt.trim().startsWith("<"))throw new Error("Google Sheets returned a sign-in page instead of CSV data. Check that the spreadsheet is publicly viewable.");
+ const hitters=parseCSV(ht).map(normalizeHitter).filter(p=>p.name&&p.GP>0);
+ const pitchers=parseCSV(pt).map(normalizePitcher).filter(p=>p.name&&p.IP>0);
+ if(!hitters.length||!pitchers.length)throw new Error("The live sheet loaded, but player rows could not be read. Check the tab IDs and column headings.");
+ state.players=[...hitters,...pitchers];
+}
+function statText(p,round){
+ if(p.type==="pitcher")return round.key==="IP"?`${p.IP.toFixed(1)} IP · ${p.K} K`:`${p.K} K · ${p.IP.toFixed(1)} IP`;
+ if(round.key==="AVG")return `${p.AVG.toFixed(3)} AVG · ${p.H} H`;
+ if(round.key==="H")return `${p.H} H · ${p.AVG.toFixed(3)} AVG`;
+ return `${p.OPS.toFixed(3)} OPS · ${p.HR} HR`;
+}
+function value(p,round){return Number(p[round.key])||0}
+function makeOptions(round){
+ const pool=state.players.filter(p=>p.type===round.type&&!state.roster.some(r=>r.player.name===p.name));
+ const sorted=[...pool].sort((a,b)=>value(b,round)-value(a,round));
+ // Use five evenly spaced career-stat tiers so the prices represent distinct levels of player quality.
+ const picks=[];
+ for(let cost=0;cost<=4;cost++){
+  const fraction=cost/4;
+  const index=Math.min(sorted.length-1,Math.round((1-fraction)*(sorted.length-1)));
+  let candidate=sorted[index];
+  if(picks.some(x=>x.name===candidate?.name)){
+   candidate=sorted.find(x=>!picks.some(y=>y.name===x.name));
+  }
+  if(candidate)picks.push({...candidate,cost});
+ }
+ return picks;
+}
+function renderRosterStrip(){
+ $("roster-strip").innerHTML=ROUNDS.map((r,i)=>{
+  const entry=state.roster.find(x=>x.round===i);
+  return `<div class="roster-chip"><small>${r.slot}</small><strong>${entry?escapeHTML(entry.player.name):"Waiting for pick"}</strong></div>`;
+ }).join("");
+}
+function renderRound(){
+ const round=ROUNDS[state.round];
+ $("round-count").textContent=`ROUND ${state.round+1} OF 8`;
+ $("budget-left").textContent=`$${state.budget}`;
+ $("progress-bar").style.width=`${state.round/8*100}%`;
+ $("round-title").textContent=`Choose Your ${round.slot}`;
+ $("round-help").textContent=`${round.help} Options ranked by ${round.label.toLowerCase()}.`;
+ const options=makeOptions(round);
+ $("options").innerHTML=options.map(p=>`
+  <button class="player-option" type="button" data-name="${encodeURIComponent(p.name)}" data-cost="${p.cost}">
+   <span class="price">${p.cost===0?"FREE":`$${p.cost}`}</span>
+   <span class="player-name">${escapeHTML(p.name)}</span>
+   <span class="player-stat">${escapeHTML(statText(p,round))}</span>
+   <span class="pick-label">Draft player</span>
+  </button>`).join("");
+ $("options").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
+  const p=options.find(x=>x.name===decodeURIComponent(btn.dataset.name));
+  if(!p||p.cost>state.budget)return;
+  state.roster.push({round:state.round,slot:round.slot,player:p,cost:p.cost});
+  state.budget-=p.cost;state.round++;
+  if(state.round===8)showResults();else renderRound();
+ }));
+ $("options").querySelectorAll("button").forEach(btn=>{
+  if(Number(btn.dataset.cost)>state.budget)btn.disabled=true;
+ });
+ renderRosterStrip();
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function percentile(p,round){
+ const pool=state.players.filter(x=>x.type===round.type).map(x=>value(x,round)).sort((a,b)=>a-b);
+ if(!pool.length)return .5;
+ let below=0;for(const x of pool)if(x<=value(p,round))below++;
+ return below/pool.length;
+}
+function calculateGrade(){
+ let total=0;
+ state.roster.forEach(entry=>{
+  const round=ROUNDS[entry.round],pct=percentile(entry.player,round);
+  total+=pct;
+ });
+ // Roster balance and remaining budget contribute modestly; player quality remains the main driver.
+ const average=total/8;
+ const spent=15-state.budget;
+ const efficiency=state.budget/15;
+ const grade=clamp(Math.round(average*88+Math.min(12,efficiency*12)),45,100);
+ return grade;
+}
+function seededRandom(seed){let x=seed|0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}
+function simulate(grade){
+ const rand=seededRandom(state.roster.reduce((s,e)=>s+e.player.name.length*31+Math.round(value(e.player,ROUNDS[e.round])*10)+e.cost*17,grade*97));
+ const expected=clamp((grade-48)/52,0,1);
+ let wins=0;for(let i=0;i<20;i++)if(rand()<(.30+expected*.57))wins++;
+ return wins;
+}
+function playoffResult(wins,grade){
+ if(wins<12)return "Missed the playoffs";
+ const r=seededRandom(grade*211+wins*37)();
+ if(wins>=18&&r>.30)return "Won the World Series";
+ if(r>.77)return "Lost in the World Series";
+ if(r>.38)return "Lost in the semifinals";
+ return "First-round exit";
+}
+function statLine(p){
+ if(p.type==="pitcher")return `${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`;
+ return `${p.AVG.toFixed(3)} AVG · ${p.H} H · ${p.HR} HR`;
+}
+function makeShareURL(result){
+ const compact={v:1,g:result.grade,w:result.wins,p:result.playoff,b:15-state.budget,r:state.roster.map(e=>({s:e.slot,n:e.player.name,c:e.cost,t:e.player.type,l:statLine(e.player)}))};
+ const bytes=new TextEncoder().encode(JSON.stringify(compact));
+ let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));
+ const token=btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ return `${location.origin}${location.pathname}?result=${token}`;
+}
+function showResults(){
+ const grade=calculateGrade(),wins=simulate(grade),playoff=playoffResult(wins,grade);
+ const qualified=wins>=12;
+ const result={grade,wins,playoff};
+ $("draft").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
+ $("results").innerHTML=`
+  <div class="results-head">
+   <div class="eyebrow">YOUR BWBL FRANCHISE</div>
+   <div class="grade">${grade}<span style="font-size:1.6rem">/100</span></div>
+   <div class="grade-label">${grade>=90?"CHAMPIONSHIP CONTENDER":grade>=80?"PLAYOFF CALIBER":grade>=70?"SOLID CLUB":grade>=60?"REBUILDING": "ROUGH SEASON"}</div>
+   <div class="record">${wins}-${20-wins}</div>
+   <div class="playoff">${escapeHTML(playoff)}</div>
+  </div>
+  <div class="result-grid">
+   <div>
+    <div class="eyebrow">STARTING LINEUP</div>
+    <table class="roster-table"><thead><tr><th>Spot</th><th>Player</th><th>Cost</th></tr></thead><tbody>
+    ${state.roster.slice(0,5).map(e=>`<tr><td class="role">${escapeHTML(e.slot)}</td><td>${escapeHTML(e.player.name)}</td><td>${e.cost===0?"Free":`$${e.cost}`}</td></tr>`).join("")}
+    </tbody></table>
+   </div>
+   <div>
+    <div class="eyebrow">PITCHING STAFF</div>
+    <table class="roster-table"><thead><tr><th>Role</th><th>Player</th><th>Cost</th></tr></thead><tbody>
+    ${state.roster.slice(5).map(e=>`<tr><td class="role">${escapeHTML(e.slot)}</td><td>${escapeHTML(e.player.name)}</td><td>${e.cost===0?"Free":`$${e.cost}`}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="notice" style="margin-top:9px">Spent: $${15-state.budget} of $15 · Remaining: $${state.budget}</div>
+   </div>
+  </div>
+  <div class="result-actions">
+   <button class="primary" id="share-result">Share My Roster</button>
+   <button class="secondary" id="copy-result">Copy Link</button>
+   <button class="secondary" id="new-draft">Draft Again</button>
+  </div>
+  <div class="result-foot">BWBL Roster Builder · Built from live BWBL career statistics</div>`;
+ const url=makeShareURL(result);
+ $("share-result").addEventListener("click",async()=>{
+  const shareData={title:"My BWBL Roster",text:`My BWBL Roster Builder result: ${grade}/100, ${wins}-${20-wins}. ${playoff}.`,url};
+  try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(url);$("share-result").textContent="Link Copied!"}}catch(e){if(e.name!=="AbortError")copyURL(url)}
+ });
+ $("copy-result").addEventListener("click",()=>copyURL(url));
+ $("new-draft").addEventListener("click",()=>{state.round=0;state.budget=15;state.roster=[];$("results").classList.add("hidden");$("game-heading").classList.remove("hidden");$("draft").classList.remove("hidden");renderRound()});
+}
+async function copyURL(url){try{await navigator.clipboard.writeText(url);$("copy-result").textContent="Copied!"}catch(e){prompt("Copy your roster link:",url)}}
+function showSharedResult(){
+ try{
+  const token=new URLSearchParams(location.search).get("result");
+  if(!token)return false;
+  const base=token.replace(/-/g,"+").replace(/_/g,"/");
+  const padded=base+"=".repeat((4-base.length%4)%4);
+  const binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  if(data.v!==1||!Array.isArray(data.r)||data.r.length!==8)return false;
+  $("loading").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
+  $("results").innerHTML=`
+   <div class="results-head"><div class="eyebrow">SHARED BWBL FRANCHISE</div><div class="grade">${data.g}<span style="font-size:1.6rem">/100</span></div><div class="grade-label">TEAM GRADE</div><div class="record">${data.w}-${20-data.w}</div><div class="playoff">${escapeHTML(data.p)}</div></div>
+   <div class="result-grid">
+    <div><div class="eyebrow">STARTING LINEUP</div><table class="roster-table"><thead><tr><th>Spot</th><th>Player</th><th>Cost</th></tr></thead><tbody>${data.r.slice(0,5).map(e=>`<tr><td class="role">${escapeHTML(e.s)}</td><td>${escapeHTML(e.n)}<br><span style="color:#777;font-size:.7rem">${escapeHTML(e.l)}</span></td><td>${e.c===0?"Free":`$${e.c}`}</td></tr>`).join("")}</tbody></table></div>
+    <div><div class="eyebrow">PITCHING STAFF</div><table class="roster-table"><thead><tr><th>Role</th><th>Player</th><th>Cost</th></tr></thead><tbody>${data.r.slice(5).map(e=>`<tr><td class="role">${escapeHTML(e.s)}</td><td>${escapeHTML(e.n)}<br><span style="color:#777;font-size:.7rem">${escapeHTML(e.l)}</span></td><td>${e.c===0?"Free":`$${e.c}`}</td></tr>`).join("")}</tbody></table><div class="notice">Draft cost: $${data.b} of $15</div></div>
+   </div><div class="result-actions"><button class="primary" id="new-draft">Build Your Own Roster</button></div><div class="result-foot">BWBL Roster Builder · Live BWBL career statistics</div>`;
+  $("new-draft").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);location.reload()});
+  return true;
+ }catch(e){return false}
+}
+async function init(){
+ if(showSharedResult())return;
+ try{await loadData();$("loading").classList.add("hidden");$("draft").classList.remove("hidden");renderRound()}
+ catch(e){$("loading").classList.add("hidden");$("error").classList.remove("hidden");$("error").innerHTML=`<strong>Couldn't load live BWBL stats.</strong><br>${escapeHTML(e.message)}<br><br>Make sure the Google Sheet is published or viewable to anyone with the link, then refresh this page.`}
+}
+init();
+})();
+</script>
+<script>
+fetch('footer.html').then(r=>r.text()).then(data=>{document.getElementById('footer-container').innerHTML=data;}).catch(()=>{});
+function toggleMenu(){document.getElementById("dropdown-nav")?.classList.toggle("show")}
+</script>
+<script data-goatcounter="https://bwbl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
