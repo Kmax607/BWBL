@@ -55,7 +55,15 @@ button{font:inherit}
 .grade{font-family:"Bebas Neue",sans-serif;font-size:4rem;line-height:1;color:#c9141b;margin:3px 0}
 .grade-label{font-weight:800;letter-spacing:2px;color:#555}
 .record{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:1px}
-.playoff{font-weight:800;color:#155c8d;margin-top:2px}
+.playoff{
+    font-family:"Bebas Neue",sans-serif;
+    font-size:2rem;
+    letter-spacing:1.5px;
+    font-weight:400;
+    color:#155c8d;
+    margin:8px 0 4px;
+    line-height:1.1;
+}
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .roster-table{width:100%;border-collapse:collapse;font-size:.8rem}
 .roster-table th,.roster-table td{padding:7px 5px;border-bottom:1px solid #e8e8e8;text-align:left}
@@ -112,7 +120,7 @@ body{background:#fff}
     <div class="subtitle">Diamond City Sports</div>
     <h1 class="big-t">BWBL Roster Builder</h1>
     <div class="subtitle">Build Your 20-Game Champion</div>
-    <p class="intro">Draft five hitters and three pitchers using real BWBL career stats. Build the best roster you can without going over your $15 budget.</p>
+    <p class="intro">Draft five hitters and three pitchers without going over budget.</p>
 </div>
 
 <section id="loading" class="panel loading">
@@ -312,9 +320,9 @@ function num(v){
 }
 
 function cleanName(v){
-
     return String(v||"")
         .replace(/\u00a0/g," ")
+        .replace(/\?/g,"")
         .replace(/\s+/g," ")
         .trim();
 }
@@ -977,20 +985,6 @@ function showResults(){
 
             <div class="grade">
                 ${grade}<span style="font-size:1.6rem">/100</span>
-            </div>
-
-            <div class="grade-label">
-                ${
-                    grade>=90
-                    ?"CHAMPIONSHIP CONTENDER"
-                    :grade>=80
-                    ?"PLAYOFF CALIBER"
-                    :grade>=70
-                    ?"SOLID CLUB"
-                    :grade>=60
-                    ?"REBUILDING"
-                    :"ROUGH SEASON"
-                }
             </div>
 
             <div class="record">
