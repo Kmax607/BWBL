@@ -439,7 +439,7 @@ async function loadData(){
 
 // --------------------------------------------------
 // PLAYER RANKING
-// Calculate rankings once when the data loads.
+// Longevity receives 85% of the ranking weight.
 // --------------------------------------------------
 
 const scoreCache = new WeakMap();
@@ -521,7 +521,7 @@ function buildScoreCache(){
             scoreCache.set(player,{
                 longevity,
                 metrics:scores,
-                overall:longevity*.70+performance*.30
+                overall:longevity*.85+performance*.15
             });
 
         });
@@ -541,12 +541,12 @@ function buildScoreCache(){
             const scoreB=scoreCache.get(b);
 
             const roleA=
-                scoreA.longevity*.70+
-                scoreA.metrics[round.key]*.30;
+                scoreA.longevity*.85+
+                scoreA.metrics[round.key]*.15;
 
             const roleB=
-                scoreB.longevity*.70+
-                scoreB.metrics[round.key]*.30;
+                scoreB.longevity*.85+
+                scoreB.metrics[round.key]*.15;
 
             return roleA-roleB;
 
@@ -564,8 +564,8 @@ function getRoleScore(player,round){
 
     if(!cached)return 0;
 
-    return cached.longevity*.70+
-           cached.metrics[round.key]*.30;
+    return cached.longevity*.85+
+           cached.metrics[round.key]*.15;
 }
 
 function getOverallScore(player){
@@ -575,8 +575,6 @@ function getOverallScore(player){
 
 // --------------------------------------------------
 // OPTION GENERATION
-// Normal prices follow player rankings.
-// Occasionally a player receives a surprise price.
 // --------------------------------------------------
 
 function makeOptions(round){
@@ -595,7 +593,6 @@ function makeOptions(round){
 
     const picks=[];
 
-    // Chance of a surprising price for each individual option.
     const anomalyChance=0.08;
 
     for(let cost=0;cost<=4;cost++){
@@ -604,8 +601,6 @@ function makeOptions(round){
 
         if(Math.random()<anomalyChance){
 
-            // A surprise bargain for a cheaper price.
-            // An expensive slot can also receive a weak player.
             if(cost<=1){
                 target=sorted.length*(.55+Math.random()*.40);
             }else{
@@ -614,7 +609,6 @@ function makeOptions(round){
 
         }else{
 
-            // Slight natural variation in normal prices.
             const variation=sorted.length*.025;
 
             target+=(Math.random()*2-1)*variation;
@@ -652,7 +646,6 @@ function makeOptions(round){
 
     }
 
-    // Every displayed player is unavailable in later rounds.
     picks.forEach(p=>{
         state.seenPlayers.add(p.name.toLowerCase());
     });
@@ -805,6 +798,7 @@ function renderRound(){
 
 // --------------------------------------------------
 // TEAM GRADING
+// Unspent money receives an additional penalty.
 // --------------------------------------------------
 
 function clamp(n,min,max){
@@ -814,6 +808,7 @@ function clamp(n,min,max){
 function calculateGrade(){
 
     const spent=15-state.budget;
+    const remainingPenalty=state.budget*5;
 
     // An all-free roster is deliberately very poor.
     if(spent===0){
@@ -829,7 +824,7 @@ function calculateGrade(){
         const overall=getOverallScore(entry.player);
         const role=getRoleScore(entry.player,round);
 
-        totalQuality+=overall*.65+role*.35;
+        totalQuality+=overall*.80+role*.20;
 
     });
 
@@ -839,7 +834,12 @@ function calculateGrade(){
     const playerScore=averageQuality*15;
 
     return clamp(
-        Math.round(5+spendingScore+playerScore),
+        Math.round(
+            5+
+            spendingScore+
+            playerScore-
+            remainingPenalty
+        ),
         5,
         100
     );
@@ -847,6 +847,7 @@ function calculateGrade(){
 
 // --------------------------------------------------
 // SEASON SIMULATION
+// Lower win probability makes reaching the playoffs harder.
 // --------------------------------------------------
 
 function seededRandom(seed){
@@ -878,14 +879,15 @@ function simulate(grade){
 
     const rand=seededRandom(seed);
 
+    // All-free rosters remain very weak.
     if(grade<=5){
         return Math.floor(rand()*3);
     }
 
     const winChance=clamp(
-        .05+((grade-5)/95)*.75,
-        .05,
-        .80
+        .03+((grade-5)/95)*.62,
+        .03,
+        .65
     );
 
     let wins=0;
@@ -901,6 +903,7 @@ function simulate(grade){
 
 function playoffResult(wins,grade){
 
+    // Playoff qualification remains at 12 wins.
     if(wins<12){
         return "Missed the playoffs";
     }
@@ -1408,7 +1411,6 @@ async function init(){
 
         await loadData();
 
-        // Calculate all rankings before the first round.
         buildScoreCache();
 
         $("loading").classList.add("hidden");
