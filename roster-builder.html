@@ -64,7 +64,7 @@ button{font:inherit}
 .h2h-panel h2{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;letter-spacing:1px;margin:0 0 5px}
 .h2h-code-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
 .h2h-code-box{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
-.h2h-code-box label{display:block;font-weight:800;margin-bottom:8px}
+.h2h-code-box label{display:block;font-weight:800;margin:0 0 8px}.h2h-name-input{width:100%;padding:9px;border:1px solid #ccc;border-radius:7px;font:inherit;margin:0 0 13px}.h2h-rating-summary{font-size:.75rem;color:#555;line-height:1.5;margin-top:9px;padding-top:8px;border-top:1px solid #eee}
 .h2h-code-box textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #ccc;border-radius:7px;padding:9px;font: .78rem/1.4 monospace}
 .h2h-status{font-size:.88rem;color:#666;line-height:1.45;margin:12px 0}
 .h2h-rosters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
@@ -248,7 +248,7 @@ function playoffResult(wins,grade){
 }
 function statLine(p){return p.type==="pitcher"?`${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`:`${p.AVG.toFixed(3)} AVG · ${p.OPS.toFixed(3)} OPS · ${p.HR} HR`}
 function makeShareURL(result){
- const compact={v:3,w:result.wins,p:result.playoff,b:(state.budgetBonusClaimed?25:15)-state.budget,power:teamPowerFromRoster(state.roster),r:state.roster.map(e=>({s:e.slot,n:e.player.name,c:e.cost,t:e.player.type,l:statLine(e.player)}))};
+ const compact={v:4,w:result.wins,p:result.playoff,b:(state.budgetBonusClaimed?25:15)-state.budget,power:teamPowerFromRoster(state.roster),ratings:teamRatingsFromRoster(state.roster),r:state.roster.map(e=>({s:e.slot,n:e.player.name,c:e.cost,t:e.player.type,l:statLine(e.player)}))};
  const bytes=new TextEncoder().encode(JSON.stringify(compact));let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));
  const token=btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return `${location.origin}${location.pathname}?result=${token}`;
 }
@@ -275,10 +275,10 @@ function showSharedResult(){
  try{
   const token=new URLSearchParams(location.search).get("result");if(!token)return false;
   const base=token.replace(/-/g,"+").replace(/_/g,"/"),padded=base+"=".repeat((4-base.length%4)%4),binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
-  if(![2,3].includes(data.v)||!Array.isArray(data.r)||data.r.length!==8||!Number.isFinite(data.w)||data.w<0||data.w>20)return false;
+  if(![2,3,4].includes(data.v)||!Array.isArray(data.r)||data.r.length!==8||!Number.isFinite(data.w)||data.w<0||data.w>20)return false;
   $("loading").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
   $("results").innerHTML=`<div class="results-head"><div class="eyebrow">SHARED BWBL FRANCHISE</div><div class="record">${data.w}-${20-data.w}</div><div class="playoff">${escapeHTML(data.p||"")}</div></div>${resultTables(data.r,true)}<div class="notice" style="text-align:center">Draft cost: $${num(data.b)} of $15</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Live BWBL career statistics</div>`;
-  window.sharedRosterForTeamCode=data.r;window.sharedTeamPower=Number.isFinite(data.power)?clamp(data.power,1,100):50;addResultActions("",true);return true;
+  window.sharedRosterForTeamCode=data.r;window.sharedTeamPower=Number.isFinite(data.power)?clamp(data.power,1,100):50;window.sharedTeamRatings=validTeamRatings(data.ratings)?data.ratings:null;addResultActions("",true);return true;
  }catch(e){return false}
 }
 // The budget button only awards the bonus after 15 uninterrupted clicks.
@@ -294,24 +294,43 @@ document.addEventListener("click",e=>{if(!e.target.closest("#budget-button"))sta
 // A team code contains the full roster, stats, costs, and a
 // hidden strength value used only by the head-to-head simulator.
 // --------------------------------------------------
-function teamPowerFromRoster(roster){
- let total=0;
- roster.forEach((entry,index)=>{
+function ratingFromPercentile(value){return clamp(Math.round(value*100),1,100)}
+function teamRatingsFromRoster(roster){
+ const hitters=roster.slice(0,5);
+ const offense=hitters.reduce((sum,entry,index)=>{
   const player=entry.player;
   const round=ROUNDS[index];
-  total+=(getOverallScore(player)*.8+roleScore(player,round)*.2);
- });
- return clamp(Math.round((total/roster.length)*100),1,100);
+  const individual=getOverallScore(player)*.45+roleScore(player,round)*.55;
+  return sum+ratingFromPercentile(individual);
+ },0)/5;
+ const pitcherRating=index=>{
+  const entry=roster[index],round=ROUNDS[index];
+  return ratingFromPercentile(roleScore(entry.player,round));
+ };
+ return {
+  offense:Math.round(offense),
+  ace:pitcherRating(5),
+  reliever:pitcherRating(6),
+  closer:pitcherRating(7)
+ };
 }
+function teamPowerFromRoster(roster){
+ const ratings=teamRatingsFromRoster(roster);
+ return clamp(Math.round((ratings.offense+ratings.ace+ratings.reliever+ratings.closer)/4),1,100);
+}
+function validTeamRatings(r){
+ return !!r&&[r.offense,r.ace,r.reliever,r.closer].every(v=>Number.isFinite(v)&&v>=1&&v<=100);
+}
+function legacyRatings(power){return {offense:power,ace:power,reliever:power,closer:power}}
 function encodeTeamCode(payload){
  const bytes=new TextEncoder().encode(JSON.stringify(payload));
  let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));
- return "BWBL-TEAM-1:"+btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+ return "BWBL-TEAM-2:"+btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
 }
 function decodeTeamCode(raw){
  const code=String(raw||"").trim().replace(/\s+/g,"");
- const prefix="BWBL-TEAM-1:";
- if(!code.startsWith(prefix))throw new Error("That doesn't look like a BWBL Team Code. Copy the complete code, including BWBL-TEAM-1:");
+ const prefix=code.startsWith("BWBL-TEAM-2:")?"BWBL-TEAM-2:":code.startsWith("BWBL-TEAM-1:")?"BWBL-TEAM-1:":"";
+ if(!prefix)throw new Error("That doesn't look like a BWBL Team Code. Copy the complete code, including its BWBL-TEAM prefix.");
  const token=code.slice(prefix.length);
  if(!token||token.length>20000)throw new Error("This team code is empty or too long.");
  const base=token.replace(/-/g,"+").replace(/_/g,"/");
@@ -319,22 +338,24 @@ function decodeTeamCode(raw){
  let data;
  try{const binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));data=JSON.parse(new TextDecoder().decode(bytes))}
  catch(e){throw new Error("The team code is damaged or incomplete. Copy it again and paste the full code.")}
- if(data.v!==1||!Array.isArray(data.roster)||data.roster.length!==8)throw new Error("This team code is not a valid eight-player BWBL roster.");
+ if(![1,2].includes(data.v)||!Array.isArray(data.roster)||data.roster.length!==8)throw new Error("This team code is not a valid eight-player BWBL roster.");
  const expected=["Leadoff","2 Hitter","3 Hitter","Cleanup","End of Order","Ace","Reliever","Closer"];
  data.roster.forEach((p,i)=>{
   if(!p||typeof p.name!=="string"||!p.name.trim()||p.slot!==expected[i]||!Number.isFinite(p.cost)||p.cost<0||p.cost>4||typeof p.type!=="string")throw new Error("The team code has missing or invalid roster information.");
   if(i<5&&p.type!=="hitter"||i>=5&&p.type!=="pitcher")throw new Error("The team code has a player in the wrong roster position.");
  });
- if(!Number.isFinite(data.power)||data.power<1||data.power>100)throw new Error("The team code is missing its team strength information.");
+ if(data.v===1){if(!Number.isFinite(data.power)||data.power<1||data.power>100)throw new Error("The team code is missing its team strength information.");data.ratings=legacyRatings(data.power)}
+ if(data.v===2&&!validTeamRatings(data.ratings))throw new Error("The team code is missing one or more skill ratings. Please copy a fresh Team Code.");
  return data;
 }
 function buildOwnTeamPayload(){
- return {v:1,name:"My Team",power:teamPowerFromRoster(state.roster),budgetSpent:(state.budgetBonusClaimed?25:15)-state.budget,
+ return {v:2,name:"My Team",ratings:teamRatingsFromRoster(state.roster),power:teamPowerFromRoster(state.roster),budgetSpent:(state.budgetBonusClaimed?25:15)-state.budget,
   roster:state.roster.map(e=>({slot:e.slot,name:e.player.name,type:e.player.type,cost:e.cost,stats:statLine(e.player)}))};
 }
 function buildSharedTeamPayload(){
  const rows=window.sharedRosterForTeamCode||[];
- return {v:1,name:"Shared Team",power:window.sharedTeamPower||50,budgetSpent:0,roster:rows.map(e=>({slot:e.s,name:e.n,type:e.t|| (ROUNDS.find(r=>r.slot===e.s)?.type||"hitter"),cost:num(e.c),stats:e.l||""}))};
+ const power=window.sharedTeamPower||50;
+ return {v:2,name:"Shared Team",ratings:window.sharedTeamRatings||legacyRatings(power),power,budgetSpent:0,roster:rows.map(e=>({slot:e.s,name:e.n,type:e.t|| (ROUNDS.find(r=>r.slot===e.s)?.type||"hitter"),cost:num(e.c),stats:e.l||""}))};
 }
 async function copyTeamCode(shared=false){
  const payload=shared?buildSharedTeamPayload():buildOwnTeamPayload(),code=encodeTeamCode(payload);
@@ -343,53 +364,78 @@ async function copyTeamCode(shared=false){
 }
 function renderTeamPreview(team,label){
  const rows=(entries,kind)=>`<table><thead><tr><th>${kind}</th><th>Player</th><th>Stats</th></tr></thead><tbody>${entries.map(p=>`<tr><td><strong>${escapeHTML(p.slot)}</strong></td><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.stats||"")}</td></tr>`).join("")}</tbody></table>`;
- return `<div class="h2h-roster"><h3>${escapeHTML(label)}</h3>${rows(team.roster.slice(0,5),"Spot")}${rows(team.roster.slice(5),"Role")}</div>`;
+ const r=team.ratings;
+ return `<div class="h2h-roster"><h3>${escapeHTML(label)}</h3>${rows(team.roster.slice(0,5),"Spot")}${rows(team.roster.slice(5),"Role")}<div class="h2h-rating-summary"><strong>Offense:</strong> ${r.offense} &nbsp; <strong>Ace:</strong> ${r.ace} &nbsp; <strong>Reliever:</strong> ${r.reliever} &nbsp; <strong>Closer:</strong> ${r.closer}</div></div>`;
 }
 function showHeadToHead(){
  let panel=$("head-to-head-panel");if(panel){panel.classList.toggle("hidden");return}
  panel=document.createElement("section");panel.id="head-to-head-panel";panel.className="h2h-panel";
- panel.innerHTML=`<h2>HEAD-TO-HEAD</h2><p class="notice" style="margin-top:0">Copy your Team Code and share it with your opponent. Paste both codes below, load the rosters, then simulate a five-inning game.</p>
- <div class="h2h-code-grid"><div class="h2h-code-box"><label for="team-a-code">Team 1 Code</label><textarea id="team-a-code" placeholder="Paste Team 1's BWBL Team Code here"></textarea></div><div class="h2h-code-box"><label for="team-b-code">Team 2 Code</label><textarea id="team-b-code" placeholder="Paste Team 2's BWBL Team Code here"></textarea></div></div>
- <div class="h2h-status" id="h2h-status">Both team codes are required. Codes contain the complete eight-player roster and stats.</div>
+ panel.innerHTML=`<h2>HEAD-TO-HEAD</h2><p class="notice" style="margin-top:0">Paste both BWBL Team Codes, name your teams, load the rosters, then simulate a five-inning game. Each inning uses the appropriate batter and pitcher ratings.</p>
+ <div class="h2h-code-grid"><div class="h2h-code-box"><label for="team-a-name">Team 1 Name</label><input class="h2h-name-input" id="team-a-name" type="text" maxlength="30" value="Team 1"><label for="team-a-code">Team 1 Code</label><textarea id="team-a-code" placeholder="Paste Team 1's BWBL Team Code here"></textarea></div><div class="h2h-code-box"><label for="team-b-name">Team 2 Name</label><input class="h2h-name-input" id="team-b-name" type="text" maxlength="30" value="Team 2"><label for="team-b-code">Team 2 Code</label><textarea id="team-b-code" placeholder="Paste Team 2's BWBL Team Code here"></textarea></div></div>
+ <div class="h2h-status" id="h2h-status">Both team codes are required. Each code contains five hitter ratings plus the ace, reliever, and closer ratings.</div>
  <div class="result-actions"><button class="primary" id="load-teams" type="button">Load Teams</button></div><div id="h2h-preview"></div><div id="h2h-output"></div>`;
  $("results").append(panel);$("load-teams").addEventListener("click",loadHeadToHeadTeams);panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 let loadedHeadToHeadTeams=null;
+function getHeadToHeadNames(){
+ return [$("team-a-name")?.value.trim()||"Team 1",$("team-b-name")?.value.trim()||"Team 2"];
+}
 function loadHeadToHeadTeams(){
  const status=$("h2h-status"),preview=$("h2h-preview"),output=$("h2h-output");output.innerHTML="";preview.innerHTML="";
  try{
   const a=decodeTeamCode($("team-a-code").value),b=decodeTeamCode($("team-b-code").value);
   loadedHeadToHeadTeams=[a,b];
-  preview.innerHTML=`<div class="h2h-rosters">${renderTeamPreview(a,"TEAM 1")}${renderTeamPreview(b,"TEAM 2")}</div><div class="result-actions"><button class="primary" id="play-h2h" type="button">Simulate Game</button></div>`;
+  const names=getHeadToHeadNames();
+  preview.innerHTML=`<div class="h2h-rosters">${renderTeamPreview(a,names[0])}${renderTeamPreview(b,names[1])}</div><div class="result-actions"><button class="primary" id="play-h2h" type="button">Simulate Game</button></div>`;
   $("play-h2h").addEventListener("click",()=>playHeadToHeadGame(false));
-  status.textContent="Both rosters loaded successfully. Review the lineups and pitching staffs, then simulate the game.";
+  status.textContent="Both rosters loaded successfully. Review the players and skill ratings, then simulate the game.";
  }catch(e){loadedHeadToHeadTeams=null;status.textContent=e.message}
 }
 function poisson(lambda){const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random()}while(p>limit);return k-1}
-function simulateFiveInningGame(powerA,powerB){
- const diff=powerA-powerB,avg=(powerA+powerB)/2;
- const base=.48+(avg/100)*.48,edge=clamp(diff*.008,-.58,.58);
- const rates=[clamp(base+edge,.12,1.35),clamp(base-edge,.12,1.35)];
- const runs=[0,0],lines=[[],[]];let innings=0,mercy=false;
- for(let inning=1;inning<=5;inning++){
-  innings=inning;
-  for(let team=0;team<2;team++){const scored=poisson(rates[team]);lines[team].push(scored);runs[team]+=scored}
-  if(inning>=3&&Math.abs(runs[0]-runs[1])>=20){mercy=true;break}
+function runsForMatchup(offenseRating,pitcherRating){
+ // Ratings run from 1-100. A 50/50 matchup averages about 0.8 runs per side per inning.
+ // The exponential matchup adjustment makes strong offenses noticeably more productive
+ // against weak pitching, and elite pitchers meaningfully suppress good offenses.
+ const difference=offenseRating-pitcherRating;
+ const expectedRuns=0.80*Math.exp(difference/48);
+ return poisson(clamp(expectedRuns,.08,3.2));
+}
+function simulateFiveInningGame(teamA,teamB){
+ const teams=[teamA,teamB],runs=[0,0],lines=[[],[]];let innings=0,mercy=false;
+ function pitcherFor(teamIndex,inning){
+  const ratings=teams[teamIndex].ratings;
+  if(inning<=3)return ratings.ace;
+  if(inning===4)return ratings.reliever;
+  return ratings.closer;
  }
- while(runs[0]===runs[1]){innings++;for(let team=0;team<2;team++){const scored=poisson(rates[team]);lines[team].push(scored);runs[team]+=scored}if(innings>30){const winner=Math.random()<.5?0:1;runs[winner]++;lines[winner][lines[winner].length-1]++}}
+ function playInning(inning){
+  // Each team bats once per inning against the opposing team's assigned pitcher.
+  const scoredA=runsForMatchup(teams[0].ratings.offense,pitcherFor(1,inning));
+  const scoredB=runsForMatchup(teams[1].ratings.offense,pitcherFor(0,inning));
+  lines[0].push(scoredA);lines[1].push(scoredB);runs[0]+=scoredA;runs[1]+=scoredB;
+ }
+ for(let inning=1;inning<=5;inning++){
+  innings=inning;playInning(inning);
+  if(Math.abs(runs[0]-runs[1])>=20){mercy=true;break}
+ }
+ while(runs[0]===runs[1]){
+  innings++;playInning(innings);
+  if(Math.abs(runs[0]-runs[1])>=20){mercy=true;break}
+  if(innings>=50&&runs[0]===runs[1]){const winner=Math.random()<.5?0:1;runs[winner]++;lines[winner][lines[winner].length-1]++;break}
+ }
  return {runs,lines,innings,mercy};
 }
 function renderHeadToHeadGame(game,teams){
- const winner=game.runs[0]>game.runs[1]?"Team 1":"Team 2",max=game.innings;
+ const names=getHeadToHeadNames(),winner=game.runs[0]>game.runs[1]?names[0]:names[1],max=game.innings;
  const headers=Array.from({length:max},(_,i)=>`<th>${i+1}</th>`).join("");
- const row=i=>`<tr><td><strong>Team ${i+1}</strong></td>${Array.from({length:max},(_,j)=>`<td>${game.lines[i][j]??"-"}</td>`).join("")}<td><strong>${game.runs[i]}</strong></td></tr>`;
- $("h2h-output").innerHTML=`<div class="h2h-scoreboard"><div><div class="h2h-team-name">TEAM 1</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">TEAM 2</div><div class="h2h-team-score">${game.runs[1]}</div></div></div><div class="h2h-winner">${winner} wins!</div><div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div><table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table><div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
+ const row=i=>`<tr><td><strong>${escapeHTML(names[i])}</strong></td>${Array.from({length:max},(_,j)=>`<td>${game.lines[i][j]??"-"}</td>`).join("")}<td><strong>${game.runs[i]}</strong></td></tr>`;
+ $("h2h-output").innerHTML=`<div class="h2h-scoreboard"><div><div class="h2h-team-name">${escapeHTML(names[0])}</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">${escapeHTML(names[1])}</div><div class="h2h-team-score">${game.runs[1]}</div></div></div><div class="h2h-winner">${escapeHTML(winner)} wins!</div><div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div><table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table><div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
  $("rematch-h2h").addEventListener("click",()=>playHeadToHeadGame(true));
 }
 function playHeadToHeadGame(rematch){
  if(!loadedHeadToHeadTeams){$("h2h-status").textContent="Load both team codes before simulating a game.";return}
- const [a,b]=loadedHeadToHeadTeams,game=simulateFiveInningGame(a.power,b.power);renderHeadToHeadGame(game,loadedHeadToHeadTeams);
- if(!rematch)$("h2h-status").textContent=`Game simulated: ${a.name||"Team 1"} vs. ${b.name||"Team 2"}.`;
+ const [a,b]=loadedHeadToHeadTeams,game=simulateFiveInningGame(a,b);renderHeadToHeadGame(game,loadedHeadToHeadTeams);
+ if(!rematch){const names=getHeadToHeadNames();$("h2h-status").textContent=`Game simulated: ${names[0]} vs. ${names[1]}.`}
 }
 async function init(){
  if(showSharedResult())return;
