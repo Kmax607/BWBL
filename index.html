@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,50 +23,31 @@
         }
 
         .big-t{
-
-            font-family: "Bebas Neue", sans-serif;
-        
+            font-family:"Bebas Neue",sans-serif;
             font-size:3.8rem;
-        
             text-align:center;
-        
             margin-top:8px;
-        
             color:#333;
-        
             letter-spacing:3px;
-        
             line-height:1;
-        
             font-weight:400;
-        
-            text-shadow:
-                0 2px 8px rgba(255,6,4,.35);
-        
+            text-shadow:0 2px 8px rgba(255,6,4,.35);
         }
 
         .subtitle{
-
-            font-family: "Bebas Neue", sans-serif;
-        
+            font-family:"Bebas Neue",sans-serif;
             text-align:center;
-        
             margin-top:8px;
-        
             font-size:1.3rem;
-        
             letter-spacing:6px;
-        
             color:#666;
-        
             text-shadow:0 1px 3px rgba(255,6,4,.15);
-        
         }
 
         .image-container{
             display:flex;
             justify-content:center;
-            margin-top: 18px;
+            margin-top:18px;
         }
 
         .image-container img{
@@ -73,16 +55,6 @@
             max-width:85%;
             height:auto;
             border-radius:10px;
-        }
-
-        .logo-container{
-            text-align:center;
-            margin-top:25px;
-        }
-
-        .logo-container img{
-            max-width:300px;
-            height:auto;
         }
 
         nav ul li a img{
@@ -97,107 +69,216 @@
            =========================== */
 
         .logo-ticker{
-
             width:100%;
             overflow:hidden;
             padding:12px 0;
-            margin: 0;
-
+            margin:0;
         }
 
         .logo-track{
-
             display:flex;
             align-items:center;
             width:max-content;
-
             animation:scrollTicker 38s linear infinite;
-
         }
 
         .logo-track.reverse{
-
             animation:scrollReverse 38s linear infinite;
-        
         }
-        
+
         @keyframes scrollReverse{
-        
-            from{
-        
-                transform:translateX(-50%);
-        
-            }
-        
-            to{
-        
-                transform:translateX(0);
-        
-            }
-        
+            from{transform:translateX(-50%)}
+            to{transform:translateX(0)}
         }
 
         .logo-track img{
-
             width:68px;
             height:68px;
-
             border-radius:50%;
-
             object-fit:cover;
-
             margin:0 14px;
-
             background:#fff;
-
             border:3px solid white;
-
-            box-shadow:
-                0 4px 10px rgba(0,0,0,.18);
-
+            box-shadow:0 4px 10px rgba(0,0,0,.18);
             flex-shrink:0;
-
             transition:.2s;
-
         }
-
 
         @keyframes scrollTicker{
-
-            from{
-
-                transform:translateX(0);
-
-            }
-
-            to{
-
-                transform:translateX(-50%);
-
-            }
-
-        }
-
-        @media(max-width:700px){
-
-            .logo-track img{
-
-                width:52px;
-                height:52px;
-                margin:0 10px;
-
-            }
-
+            from{transform:translateX(0)}
+            to{transform:translateX(-50%)}
         }
 
         .top-ticker{
             margin-top:22px;
             margin-bottom:22px;
         }
-        
+
         .bottom-ticker{
             margin-top:22px;
             margin-bottom:22px;
+        }
+
+        /* ===========================
+           GAME SLIDER + BWBL LOGO
+           =========================== */
+
+        .bottom-feature-row{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:35px;
+            width:min(700px,94%);
+            margin:35px auto 0;
+        }
+
+        .game-slider{
+            position:relative;
+            width:260px;
+            flex:0 1 260px;
+            overflow:hidden;
+            border-radius:12px;
+        }
+
+        .game-slider-window{
+            width:100%;
+            overflow:hidden;
+            border-radius:12px;
+        }
+
+        .game-slider-track{
+            display:flex;
+            transition:transform .4s ease;
+        }
+
+        .game-slide{
+            flex:0 0 100%;
+            width:100%;
+            display:block;
+            line-height:0;
+        }
+
+        .game-slide img{
+            display:block;
+            width:100%;
+            height:auto;
+            aspect-ratio:16 / 9;
+            object-fit:cover;
+            border-radius:12px;
+            transition:transform .2s;
+        }
+
+        .game-slide:hover img{
+            transform:scale(1.025);
+        }
+
+        .slider-arrow{
+            position:absolute;
+            top:50%;
+            transform:translateY(-50%);
+            width:36px;
+            height:36px;
+            border:0;
+            border-radius:50%;
+            background:rgba(0,0,0,.58);
+            color:white;
+            font-size:25px;
+            line-height:1;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            cursor:pointer;
+            z-index:2;
+            padding:0 0 3px;
+            transition:background .2s,opacity .2s;
+        }
+
+        .slider-arrow:hover{
+            background:rgba(0,0,0,.85);
+        }
+
+        .slider-arrow.left{
+            left:8px;
+        }
+
+        .slider-arrow.right{
+            right:8px;
+        }
+
+        .slider-arrow:focus-visible{
+            outline:3px solid #fff;
+            outline-offset:2px;
+        }
+
+        .logo-container{
+            flex:0 1 300px;
+            text-align:center;
+            min-width:0;
+        }
+
+        .logo-container img{
+            display:block;
+            width:100%;
+            max-width:300px;
+            height:auto;
+            margin:0 auto;
+        }
+
+        @media(max-width:700px){
+
+            .logo-track img{
+                width:52px;
+                height:52px;
+                margin:0 10px;
+            }
+
+            .bottom-feature-row{
+                width:94%;
+                gap:12px;
+                margin-top:28px;
+            }
+
+            .game-slider{
+                width:48%;
+                flex:0 1 48%;
+            }
+
+            .logo-container{
+                flex:0 1 48%;
+            }
+
+            .logo-container img{
+                width:100%;
+            }
+
+            .slider-arrow{
+                width:29px;
+                height:29px;
+                font-size:21px;
+            }
+
+            .slider-arrow.left{
+                left:5px;
+            }
+
+            .slider-arrow.right{
+                right:5px;
+            }
+
+        }
+
+        @media(max-width:380px){
+
+            .bottom-feature-row{
+                gap:8px;
+            }
+
+            .slider-arrow{
+                width:25px;
+                height:25px;
+                font-size:19px;
+            }
+
         }
 
     </style>
@@ -213,6 +294,7 @@
 <script src="header.js"></script>
 
 <br><br>
+
 <div class="subtitle">
     Diamond City Sports
 </div>
@@ -226,7 +308,7 @@
 </div>
 
 <br><br>
-    
+
 <div class="logo-ticker top-ticker">
     <div class="logo-track reverse" id="logoTrackTop"></div>
 </div>
@@ -239,17 +321,59 @@
     <div class="logo-track" id="logoTrack"></div>
 </div>
 
+<!-- GAME SLIDER AND BWBL LOGO -->
+
+<div class="bottom-feature-row">
+
+    <div class="game-slider">
+
+        <button
+            class="slider-arrow left"
+            id="gameSliderPrev"
+            type="button"
+            aria-label="Previous game"
+        >
+            &#8249;
+        </button>
+
+        <div class="game-slider-window">
+            <div class="game-slider-track" id="gameSliderTrack">
+
+                <a class="game-slide" href="player-quiz.html">
+                    <img
+                        src="BWBL Trivia Challenge.png"
+                        alt="BWBL Trivia Challenge"
+                    >
+                </a>
+
+                <a class="game-slide" href="roster-builder.html">
+                    <img
+                        src="BWBL Dream Roster 2.png"
+                        alt="BWBL Dream Roster"
+                    >
+                </a>
+
+            </div>
+        </div>
+
+        <button
+            class="slider-arrow right"
+            id="gameSliderNext"
+            type="button"
+            aria-label="Next game"
+        >
+            &#8250;
+        </button>
+
+    </div>
+
+    <div class="logo-container">
+        <img src="bwbl-2022.png" alt="BWBL Logo">
+    </div>
+
 </div>
 
-<br><br>
-
-<div class="logo-container">
-    <img src="bwbl-2022.png" alt="BWBL Logo">
-</div>
-
-<p>
-    <br><br><br>
-</p>
+<br><br><br>
 
 <div id="footer-container"></div>
 
@@ -262,7 +386,7 @@
         });
 
     function toggleMenu() {
-        document.getElementById("dropdown-nav").classList.toggle("show");
+        document.getElementById("dropdown-nav")?.classList.toggle("show");
     }
 
     // -----------------------------
@@ -295,8 +419,6 @@
 
     ];
 
-    // Shuffle logos every page load
-
     function shuffle(array){
 
         for(let i=array.length-1;i>0;i--){
@@ -313,33 +435,67 @@
 
     const topLogos = [...logos];
     const bottomLogos = [...logos];
-    
+
     shuffle(topLogos);
     shuffle(bottomLogos);
 
     const bottomTrack = document.getElementById("logoTrack");
     const topTrack = document.getElementById("logoTrackTop");
-    
-    function fillTrack(track, list){
 
-        [...list, ...list].forEach(file=>{
-    
-            const img = document.createElement("img");
-    
-            img.src = file;
-    
-            img.alt = "";
-    
-            img.loading = "lazy";
-    
+    function fillTrack(track,list){
+
+        [...list,...list].forEach(file=>{
+
+            const img=document.createElement("img");
+
+            img.src=file;
+            img.alt="";
+            img.loading="lazy";
+
             track.appendChild(img);
-    
+
         });
-    
+
     }
-    
-    fillTrack(topTrack, topLogos);
-    fillTrack(bottomTrack, bottomLogos);
+
+    fillTrack(topTrack,topLogos);
+    fillTrack(bottomTrack,bottomLogos);
+
+    // -----------------------------
+    // GAME SLIDER
+    // -----------------------------
+
+    const gameSliderTrack=document.getElementById("gameSliderTrack");
+    const gameSliderPrev=document.getElementById("gameSliderPrev");
+    const gameSliderNext=document.getElementById("gameSliderNext");
+
+    const totalGameSlides=2;
+    let currentGameSlide=0;
+
+    function updateGameSlider(){
+
+        gameSliderTrack.style.transform=
+            `translateX(-${currentGameSlide*100}%)`;
+
+    }
+
+    gameSliderNext.addEventListener("click",()=>{
+
+        currentGameSlide=
+            (currentGameSlide+1)%totalGameSlides;
+
+        updateGameSlider();
+
+    });
+
+    gameSliderPrev.addEventListener("click",()=>{
+
+        currentGameSlide=
+            (currentGameSlide-1+totalGameSlides)%totalGameSlides;
+
+        updateGameSlider();
+
+    });
 
 </script>
 
