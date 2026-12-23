@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,17 +54,8 @@ button{font:inherit}
 .error{background:#fff0f0;border:1px solid #e8bcbc;color:#8c1717;padding:14px;border-radius:9px;line-height:1.45}
 .results-head{text-align:center;margin-bottom:12px}
 .grade{font-family:"Bebas Neue",sans-serif;font-size:4rem;line-height:1;color:#c9141b;margin:3px 0}
-.grade-label{font-weight:800;letter-spacing:2px;color:#555}
 .record{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:1px}
-.playoff{
-    font-family:"Bebas Neue",sans-serif;
-    font-size:2rem;
-    letter-spacing:1.5px;
-    font-weight:400;
-    color:#155c8d;
-    margin:8px 0 4px;
-    line-height:1.1;
-}
+.playoff{font-family:"Bebas Neue",sans-serif;font-size:2rem;letter-spacing:1.5px;font-weight:400;color:#155c8d;margin:8px 0 4px;line-height:1.1}
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .roster-table{width:100%;border-collapse:collapse;font-size:.8rem}
 .roster-table th,.roster-table td{padding:7px 5px;border-bottom:1px solid #e8e8e8;text-align:left}
@@ -162,6 +154,10 @@ body{background:#fff}
 (() => {
 "use strict";
 
+// --------------------------------------------------
+// DATA SOURCES
+// --------------------------------------------------
+
 const SHEET_ID = "10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM";
 
 const HITTING_URL =
@@ -170,73 +166,72 @@ const HITTING_URL =
 const PITCHING_URL =
 `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1341972330`;
 
+// --------------------------------------------------
+// DRAFT ROUNDS
+// --------------------------------------------------
+
 const ROUNDS = [
-
-{
-    slot:"Leadoff",
-    type:"hitter",
-    key:"AVG",
-    label:"Batting Average",
-    help:"Your table-setter who gets on base."
-},
-
-{
-    slot:"2 Hitter",
-    type:"hitter",
-    key:"AVG",
-    label:"Batting Average",
-    help:"Your consistent bat who puts balls in play."
-},
-
-{
-    slot:"3 Hitter",
-    type:"hitter",
-    key:"OPS",
-    label:"OPS",
-    help:"Your all-around talent."
-},
-
-{
-    slot:"Cleanup",
-    type:"hitter",
-    key:"HR",
-    label:"Home Runs",
-    help:"Your power bat who can drive in runs."
-},
-
-{
-    slot:"End of Order",
-    type:"hitter",
-    key:"OPS",
-    label:"OPS",
-    help:"Your rally starter who can set up the top of the order."
-},
-
-{
-    slot:"Ace",
-    type:"pitcher",
-    key:"ERA",
-    label:"ERA",
-    help:"Your workhorse starter."
-},
-
-{
-    slot:"Reliever",
-    type:"pitcher",
-    key:"ERA",
-    label:"ERA",
-    help:"Your middle-inning bridge who can pick up the slack."
-},
-
-{
-    slot:"Closer",
-    type:"pitcher",
-    key:"K",
-    label:"Strikeouts",
-    help:"Your power arm you can rely on in the clutch."
-}
-
+    {
+        slot:"Leadoff",
+        type:"hitter",
+        key:"AVG",
+        label:"Batting Average",
+        help:"Your table-setter who gets on base."
+    },
+    {
+        slot:"2 Hitter",
+        type:"hitter",
+        key:"AVG",
+        label:"Batting Average",
+        help:"Your consistent bat who puts balls in play."
+    },
+    {
+        slot:"3 Hitter",
+        type:"hitter",
+        key:"OPS",
+        label:"OPS",
+        help:"Your all-around talent."
+    },
+    {
+        slot:"Cleanup",
+        type:"hitter",
+        key:"HR",
+        label:"Home Runs",
+        help:"Your power bat who can drive in runs."
+    },
+    {
+        slot:"End of Order",
+        type:"hitter",
+        key:"OPS",
+        label:"OPS",
+        help:"Your rally starter who can set up the top of the order."
+    },
+    {
+        slot:"Ace",
+        type:"pitcher",
+        key:"ERA",
+        label:"ERA",
+        help:"Your workhorse starter."
+    },
+    {
+        slot:"Reliever",
+        type:"pitcher",
+        key:"ERA",
+        label:"ERA",
+        help:"Your middle-inning bridge who can pick up the slack."
+    },
+    {
+        slot:"Closer",
+        type:"pitcher",
+        key:"K",
+        label:"Strikeouts",
+        help:"Your power arm you can rely on in the clutch."
+    }
 ];
+
+// --------------------------------------------------
+// GAME STATE
+// --------------------------------------------------
 
 const state = {
     players:[],
@@ -247,6 +242,10 @@ const state = {
 };
 
 const $ = id => document.getElementById(id);
+
+// --------------------------------------------------
+// CSV AND DATA HELPERS
+// --------------------------------------------------
 
 function parseCSV(text){
 
@@ -262,16 +261,13 @@ function parseCSV(text){
             cell+='"';
             i++;
         }
-
         else if(c==='"'){
             quoted=!quoted;
         }
-
         else if(c===','&&!quoted){
             row.push(cell);
             cell="";
         }
-
         else if((c==='\n'||c==='\r')&&!quoted){
 
             if(c==='\r'&&n==='\n')i++;
@@ -285,7 +281,6 @@ function parseCSV(text){
             row=[];
             cell="";
         }
-
         else{
             cell+=c;
         }
@@ -319,6 +314,7 @@ function num(v){
 }
 
 function cleanName(v){
+
     return String(v||"")
         .replace(/\u00a0/g," ")
         .replace(/\?/g,"")
@@ -335,7 +331,6 @@ function normalizeHitter(p){
 
     let ops=num(p.OPS);
 
-    // Calculate OPS if the sheet does not contain an OPS column.
     if(!ops){
         ops=obp+(ab?tb/ab:0);
     }
@@ -401,14 +396,11 @@ function deduplicatePlayers(players){
 async function loadData(){
 
     const [hr,pr]=await Promise.all([
-
         fetch(HITTING_URL,{cache:"no-store"}),
         fetch(PITCHING_URL,{cache:"no-store"})
-
     ]);
 
     if(!hr.ok||!pr.ok){
-
         throw new Error(
             "Google Sheets could not be reached. Make sure both stats tabs are accessible as CSV exports."
         );
@@ -420,7 +412,6 @@ async function loadData(){
     ]);
 
     if(ht.trim().startsWith("<")||pt.trim().startsWith("<")){
-
         throw new Error(
             "Google Sheets returned a sign-in page instead of CSV data. Check that the spreadsheet is publicly viewable."
         );
@@ -435,7 +426,6 @@ async function loadData(){
         .filter(p=>p.name&&p.IP>0);
 
     if(!hitters.length||!pitchers.length){
-
         throw new Error(
             "The live sheet loaded, but player rows could not be read. Check the tab IDs and column headings."
         );
@@ -449,125 +439,155 @@ async function loadData(){
 
 // --------------------------------------------------
 // PLAYER RANKING
-// Longevity accounts for 70% of ranking.
-// Position-specific performance accounts for 30%.
+// Calculate rankings once when the data loads.
 // --------------------------------------------------
 
-function percentile(pool,player,metric,invert=false){
+const scoreCache = new WeakMap();
+const rankedPools = new Map();
 
-    const values=pool
-        .map(p=>Number(p[metric])||0)
-        .sort((a,b)=>a-b);
+function upperPercentile(sortedValues,value){
 
-    if(!values.length)return 0;
+    let low=0;
+    let high=sortedValues.length;
 
-    const value=Number(player[metric])||0;
+    while(low<high){
 
-    let count=0;
+        const mid=(low+high)>>1;
 
-    values.forEach(v=>{
-        if(v<=value)count++;
+        if(sortedValues[mid]<=value){
+            low=mid+1;
+        }else{
+            high=mid;
+        }
+
+    }
+
+    return sortedValues.length?low/sortedValues.length:0;
+}
+
+function buildScoreCache(){
+
+    rankedPools.clear();
+
+    const metrics={
+        hitter:["GP","AB","H","HR","OPS","AVG"],
+        pitcher:["IP","K","ERA"]
+    };
+
+    const pools={
+        hitter:state.players.filter(p=>p.type==="hitter"),
+        pitcher:state.players.filter(p=>p.type==="pitcher")
+    };
+
+    Object.entries(pools).forEach(([type,pool])=>{
+
+        const sortedMetrics={};
+
+        metrics[type].forEach(metric=>{
+
+            sortedMetrics[metric]=pool
+                .map(p=>Number(p[metric])||0)
+                .sort((a,b)=>a-b);
+
+        });
+
+        pool.forEach(player=>{
+
+            const scores={};
+
+            metrics[type].forEach(metric=>{
+
+                const value=Number(player[metric])||0;
+
+                scores[metric]=upperPercentile(
+                    sortedMetrics[metric],
+                    value
+                );
+
+                if(metric==="ERA"){
+                    scores[metric]=1-scores[metric];
+                }
+
+            });
+
+            const longevity=type==="hitter"
+                ?scores.GP*.65+scores.AB*.35
+                :scores.IP;
+
+            const performance=type==="hitter"
+                ?(scores.H+scores.HR+scores.OPS+scores.AVG)/4
+                :(scores.K+scores.ERA)/2;
+
+            scoreCache.set(player,{
+                longevity,
+                metrics:scores,
+                overall:longevity*.70+performance*.30
+            });
+
+        });
+
     });
 
-    let result=count/values.length;
+    // Pre-sort each distinct role and stat combination.
+    ROUNDS.forEach(round=>{
 
-    if(invert){
-        result=1-result;
-    }
+        const key=`${round.type}|${round.key}`;
 
-    return result;
-}
+        if(rankedPools.has(key))return;
 
-function getLongevityScore(player){
+        const sorted=[...pools[round.type]].sort((a,b)=>{
 
-    const pool=state.players.filter(
-        p=>p.type===player.type
-    );
+            const scoreA=scoreCache.get(a);
+            const scoreB=scoreCache.get(b);
 
-    if(player.type==="hitter"){
+            const roleA=
+                scoreA.longevity*.70+
+                scoreA.metrics[round.key]*.30;
 
-        const gp=percentile(pool,player,"GP");
-        const ab=percentile(pool,player,"AB");
+            const roleB=
+                scoreB.longevity*.70+
+                scoreB.metrics[round.key]*.30;
 
-        return gp*.65+ab*.35;
-    }
+            return roleA-roleB;
 
-    return percentile(pool,player,"IP");
-}
+        });
 
-function getPerformanceScore(player,round){
+        rankedPools.set(key,sorted);
 
-    const pool=state.players.filter(
-        p=>p.type===player.type
-    );
+    });
 
-    const metric=round.key;
-
-    if(metric==="ERA"){
-        return percentile(pool,player,"ERA",true);
-    }
-
-    return percentile(pool,player,metric);
 }
 
 function getRoleScore(player,round){
 
-    const longevity=getLongevityScore(player);
-    const performance=getPerformanceScore(player,round);
+    const cached=scoreCache.get(player);
 
-    return longevity*.70+performance*.30;
+    if(!cached)return 0;
+
+    return cached.longevity*.70+
+           cached.metrics[round.key]*.30;
 }
 
 function getOverallScore(player){
 
-    const pool=state.players.filter(
-        p=>p.type===player.type
-    );
-
-    const longevity=getLongevityScore(player);
-
-    let performance=0;
-
-    if(player.type==="hitter"){
-
-        performance=(
-            percentile(pool,player,"H")+
-            percentile(pool,player,"HR")+
-            percentile(pool,player,"OPS")+
-            percentile(pool,player,"AVG")
-        )/4;
-
-    }else{
-
-        performance=(
-            percentile(pool,player,"K")+
-            percentile(pool,player,"ERA",true)
-        )/2;
-
-    }
-
-    return longevity*.70+performance*.30;
+    return scoreCache.get(player)?.overall||0;
 }
 
 // --------------------------------------------------
 // OPTION GENERATION
-// Five distinct options, ranked from lowest to highest.
-// Players already shown in previous rounds are excluded.
+// Normal prices follow player rankings.
+// Occasionally a player receives a surprise price.
 // --------------------------------------------------
 
 function makeOptions(round){
 
-    const pool=state.players.filter(p=>
-        p.type===round.type&&
+    const key=`${round.type}|${round.key}`;
+
+    const sorted=(rankedPools.get(key)||[]).filter(p=>
         !state.seenPlayers.has(p.name.toLowerCase())
     );
 
-    const sorted=[...pool].sort((a,b)=>
-        getRoleScore(a,round)-getRoleScore(b,round)
-    );
-
     if(sorted.length<5){
-
         throw new Error(
             "There are not enough unique players remaining to complete this draft."
         );
@@ -575,41 +595,64 @@ function makeOptions(round){
 
     const picks=[];
 
+    // Chance of a surprising price for each individual option.
+    const anomalyChance=0.08;
+
     for(let cost=0;cost<=4;cost++){
 
-        // Spread the five price levels across the available player pool.
-        const target=(cost/4)*(sorted.length-1);
+        let target=(cost/4)*(sorted.length-1);
+
+        if(Math.random()<anomalyChance){
+
+            // A surprise bargain for a cheaper price.
+            // An expensive slot can also receive a weak player.
+            if(cost<=1){
+                target=sorted.length*(.55+Math.random()*.40);
+            }else{
+                target=sorted.length*(.05+Math.random()*.40);
+            }
+
+        }else{
+
+            // Slight natural variation in normal prices.
+            const variation=sorted.length*.025;
+
+            target+=(Math.random()*2-1)*variation;
+
+        }
+
+        target=Math.max(0,Math.min(sorted.length-1,target));
 
         let candidate=null;
         let bestDistance=Infinity;
 
-        sorted.forEach((player,index)=>{
+        for(let i=0;i<sorted.length;i++){
+
+            const player=sorted[i];
 
             if(picks.some(p=>p.name===player.name)){
-                return;
+                continue;
             }
 
-            const distance=Math.abs(index-target);
+            const distance=Math.abs(i-target);
 
             if(distance<bestDistance){
                 bestDistance=distance;
                 candidate=player;
             }
 
-        });
+        }
 
         if(candidate){
-
             picks.push({
                 ...candidate,
                 cost
             });
-
         }
 
     }
 
-    // Mark every displayed player as seen, not just the selected player.
+    // Every displayed player is unavailable in later rounds.
     picks.forEach(p=>{
         state.seenPlayers.add(p.name.toLowerCase());
     });
@@ -662,9 +705,7 @@ function renderRosterStrip(){
 
     $("roster-strip").innerHTML=ROUNDS.map((r,i)=>{
 
-        const entry=state.roster.find(
-            x=>x.round===i
-        );
+        const entry=state.roster.find(x=>x.round===i);
 
         return `
             <div class="roster-chip">
@@ -704,15 +745,14 @@ function renderRound(){
 
     const options=makeOptions(round);
 
-    $("options").innerHTML=options.map(p=>`
+    $("options").innerHTML=options.map((p,index)=>`
 
         <button
             class="player-option"
             type="button"
-            data-name="${encodeURIComponent(p.name)}"
-            data-cost="${p.cost}"
+            data-index="${index}"
+            ${p.cost>state.budget?"disabled":""}
         >
-
             <span class="price">
                 ${p.cost===0?"FREE":`$${p.cost}`}
             </span>
@@ -728,24 +768,15 @@ function renderRound(){
             <span class="pick-label">
                 Draft player
             </span>
-
         </button>
 
     `).join("");
 
     $("options").querySelectorAll("button").forEach(btn=>{
 
-        const cost=Number(btn.dataset.cost);
-
-        if(cost>state.budget){
-            btn.disabled=true;
-        }
-
         btn.addEventListener("click",()=>{
 
-            const p=options.find(x=>
-                x.name===decodeURIComponent(btn.dataset.name)
-            );
+            const p=options[Number(btn.dataset.index)];
 
             if(!p||p.cost>state.budget)return;
 
@@ -757,7 +788,6 @@ function renderRound(){
             });
 
             state.budget-=p.cost;
-
             state.round++;
 
             if(state.round===8){
@@ -775,12 +805,9 @@ function renderRound(){
 
 // --------------------------------------------------
 // TEAM GRADING
-// Overall career performance + position-specific fit.
-// Spending also matters significantly.
 // --------------------------------------------------
 
 function clamp(n,min,max){
-
     return Math.max(min,Math.min(max,n));
 }
 
@@ -788,7 +815,7 @@ function calculateGrade(){
 
     const spent=15-state.budget;
 
-    // An all-free roster is deliberately a terrible team.
+    // An all-free roster is deliberately very poor.
     if(spent===0){
         return 5;
     }
@@ -802,9 +829,7 @@ function calculateGrade(){
         const overall=getOverallScore(entry.player);
         const role=getRoleScore(entry.player,round);
 
-        const combined=overall*.65+role*.35;
-
-        totalQuality+=combined;
+        totalQuality+=overall*.65+role*.35;
 
     });
 
@@ -853,7 +878,6 @@ function simulate(grade){
 
     const rand=seededRandom(seed);
 
-    // A 5/100 roster has a maximum of two wins.
     if(grade<=5){
         return Math.floor(rand()*3);
     }
@@ -867,11 +891,9 @@ function simulate(grade){
     let wins=0;
 
     for(let i=0;i<20;i++){
-
         if(rand()<winChance){
             wins++;
         }
-
     }
 
     return wins;
@@ -909,7 +931,6 @@ function playoffResult(wins,grade){
 function statLine(p){
 
     if(p.type==="pitcher"){
-
         return `${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`;
     }
 
@@ -919,7 +940,6 @@ function statLine(p){
 function makeShareURL(result){
 
     const compact={
-
         v:2,
         g:result.grade,
         w:result.wins,
@@ -927,15 +947,12 @@ function makeShareURL(result){
         b:15-state.budget,
 
         r:state.roster.map(e=>({
-
             s:e.slot,
             n:e.player.name,
             c:e.cost,
             t:e.player.type,
             l:statLine(e.player)
-
         }))
-
     };
 
     const bytes=new TextEncoder().encode(
@@ -957,15 +974,37 @@ function makeShareURL(result){
 }
 
 // --------------------------------------------------
+// COPY LINK
+// --------------------------------------------------
+
+async function copyURL(url){
+
+    try{
+
+        await navigator.clipboard.writeText(url);
+
+        const button=$("copy-result");
+
+        if(button){
+            button.textContent="Copied!";
+        }
+
+    }catch(e){
+
+        prompt("Copy your roster link:",url);
+
+    }
+
+}
+
+// --------------------------------------------------
 // RESULTS PAGE
 // --------------------------------------------------
 
 function showResults(){
 
     const grade=calculateGrade();
-
     const wins=simulate(grade);
-
     const playoff=playoffResult(wins,grade);
 
     const result={grade,wins,playoff};
@@ -1116,43 +1155,6 @@ function showResults(){
 
     const url=makeShareURL(result);
 
-    $("share-result").addEventListener("click",async()=>{
-
-        const shareData={
-
-            title:"My BWBL Roster",
-
-            text:
-            `My BWBL Roster Builder result: ${grade}/100, ${wins}-${20-wins}. ${playoff}.`,
-
-            url
-
-        };
-
-        try{
-
-            if(navigator.share){
-
-                await navigator.share(shareData);
-
-            }else{
-
-                await navigator.clipboard.writeText(url);
-
-                $("share-result").textContent="Link Copied!";
-
-            }
-
-        }catch(e){
-
-            if(e.name!=="AbortError"){
-                copyURL(url);
-            }
-
-        }
-
-    });
-
     $("copy-result").addEventListener("click",()=>{
         copyURL(url);
     });
@@ -1161,21 +1163,9 @@ function showResults(){
 
 }
 
-async function copyURL(url){
-
-    try{
-
-        await navigator.clipboard.writeText(url);
-
-        $("copy-result").textContent="Copied!";
-
-    }catch(e){
-
-        prompt("Copy your roster link:",url);
-
-    }
-
-}
+// --------------------------------------------------
+// RESET DRAFT
+// --------------------------------------------------
 
 function resetDraft(){
 
@@ -1233,6 +1223,8 @@ function showSharedResult(){
 
         if(
             !Number.isFinite(data.g)||
+            data.g<0||
+            data.g>100||
             !Number.isFinite(data.w)||
             data.w<0||
             data.w>20
@@ -1256,16 +1248,12 @@ function showSharedResult(){
                     ${data.g}<span style="font-size:1.6rem">/100</span>
                 </div>
 
-                <div class="grade-label">
-                    TEAM GRADE
-                </div>
-
                 <div class="record">
                     ${data.w}-${20-data.w}
                 </div>
 
                 <div class="playoff">
-                    ${escapeHTML(data.p)}
+                    ${escapeHTML(data.p||"")}
                 </div>
 
             </div>
@@ -1301,7 +1289,7 @@ function showSharedResult(){
                                         ${escapeHTML(e.n)}
                                         <br>
                                         <span style="color:#777;font-size:.7rem">
-                                            ${escapeHTML(e.l)}
+                                            ${escapeHTML(e.l||"")}
                                         </span>
                                     </td>
 
@@ -1347,7 +1335,7 @@ function showSharedResult(){
                                         ${escapeHTML(e.n)}
                                         <br>
                                         <span style="color:#777;font-size:.7rem">
-                                            ${escapeHTML(e.l)}
+                                            ${escapeHTML(e.l||"")}
                                         </span>
                                     </td>
 
@@ -1363,7 +1351,7 @@ function showSharedResult(){
                     </table>
 
                     <div class="notice">
-                        Draft cost: $${data.b} of $15
+                        Draft cost: $${num(data.b)} of $15
                     </div>
 
                 </div>
@@ -1420,8 +1408,10 @@ async function init(){
 
         await loadData();
 
-        $("loading").classList.add("hidden");
+        // Calculate all rankings before the first round.
+        buildScoreCache();
 
+        $("loading").classList.add("hidden");
         $("draft").classList.remove("hidden");
 
         renderRound();
@@ -1429,7 +1419,6 @@ async function init(){
     }catch(e){
 
         $("loading").classList.add("hidden");
-
         $("error").classList.remove("hidden");
 
         $("error").innerHTML=`
