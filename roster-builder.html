@@ -212,15 +212,34 @@ function simulate(grade){
  const chance=clamp(.08+((grade-5)/95)*.62,.08,.70);let wins=0;for(let i=0;i<20;i++)if(rand()<chance)wins++;return wins;
 }
 function playoffResult(wins,grade){
- // Playoff teams can get hot: a small random wildcard chance makes a deep run possible.
- const rand=seededRandom(grade*211+wins*37+Math.floor(Math.random()*100000))();
- if(wins<12){if(wins>=9&&rand>.88)return "Won the World Series";if(wins>=8&&rand>.965)return "Lost in the World Series";return "Missed the playoffs"}
- // A qualifying team has a meaningful but not guaranteed championship path.
- if(wins>=17&&rand>.18)return "Won the World Series";
- if(rand>.48)return "Won the World Series";
- if(rand>.30)return "Lost in the World Series";
- if(rand>.12)return "Lost in the semifinals";
- return "First-round exit";
+ // Regular-season results and the 12-win playoff threshold are unchanged.
+ if(wins<12)return "Missed the playoffs";
+
+ // Postseason odds are based only on the regular-season win total.
+ const postseasonOdds={
+  12:{worldSeries:0.15,championship:0.25},
+  13:{worldSeries:0.15,championship:0.25},
+  14:{worldSeries:0.25,championship:0.35},
+  15:{worldSeries:0.50,championship:0.50},
+  16:{worldSeries:0.60,championship:0.55},
+  17:{worldSeries:0.75,championship:0.70},
+  18:{worldSeries:0.80,championship:0.75},
+  19:{worldSeries:0.85,championship:0.75},
+  20:{worldSeries:0.90,championship:0.80}
+ };
+ const odds=postseasonOdds[wins];
+
+ // Use fresh randomness for postseason outcomes so repeated drafts can
+ // produce different playoff runs without changing the regular-season record.
+ if(Math.random()<odds.worldSeries){
+  return Math.random()<odds.championship
+   ?"Won the World Series"
+   :"Lost in the World Series";
+ }
+
+ return Math.random()<0.5
+  ?"Lost in the semifinals"
+  :"First-round exit";
 }
 function statLine(p){return p.type==="pitcher"?`${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`:`${p.AVG.toFixed(3)} AVG · ${p.OPS.toFixed(3)} OPS · ${p.HR} HR`}
 function makeShareURL(result){
