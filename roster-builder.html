@@ -9,9 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
 <style>
 :root{--red:#f60404;--blue:#1267a5;--ink:#252525;--muted:#666;--paper:#fff;--line:#dedede;--bg:#f0f0f0}
 *{box-sizing:border-box}
@@ -24,10 +22,8 @@ body{font-family:Arial,sans-serif;margin:0;padding:0;background:var(--bg);color:
 .panel{background:#fff;border:1px solid #e0e0e0;border-radius:13px;padding:clamp(15px,3vw,25px);box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
 .eyebrow{font-family:"Bebas Neue",sans-serif;letter-spacing:2px;color:#777;font-size:1.15rem}
-.budget-button{border:0;font:inherit;font-weight:800;font-size:1.1rem;background:#f4f4f4;border-radius:9px;padding:9px 13px;cursor:pointer;color:var(--ink)}
-.budget-button strong{color:var(--red)}
-.budget-button:hover{background:#eaeaea}
-.budget-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.budget{border:0;font-weight:800;font-size:1.1rem;background:#f4f4f4;border-radius:9px;padding:9px 13px;color:var(--ink);cursor:pointer}
+.budget strong{color:var(--red)}
 .progress{height:8px;background:#e9e9e9;border-radius:20px;overflow:hidden;margin:0 0 19px}
 .progress>div{height:100%;width:0;background:linear-gradient(90deg,#ed1717,#f4a000);transition:width .25s}
 .round-title{font-family:"Bebas Neue",sans-serif;font-size:2rem;letter-spacing:1.5px;margin:0 0 4px}
@@ -42,10 +38,8 @@ body{font-family:Arial,sans-serif;margin:0;padding:0;background:var(--bg);color:
 .pick-label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:#888;margin-top:auto}
 button{font:inherit}
 .primary,.secondary{border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
-.primary{background:#c9141b;color:#fff}
-.primary:hover{background:#a90f15}
-.secondary{background:#e9e9e9;color:#333}
-.secondary:hover{background:#ddd}
+.primary{background:#c9141b;color:#fff}.primary:hover{background:#a90f15}
+.secondary{background:#e9e9e9;color:#333}.secondary:hover{background:#ddd}
 .primary:disabled{opacity:.45;cursor:not-allowed}
 .notice{font-size:.86rem;color:#666;margin-top:13px;line-height:1.4}
 .roster-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:17px}
@@ -56,7 +50,7 @@ button{font:inherit}
 .loading{text-align:center;padding:35px 15px;color:#555}
 .error{background:#fff0f0;border:1px solid #e8bcbc;color:#8c1717;padding:14px;border-radius:9px;line-height:1.45}
 .results-head{text-align:center;margin-bottom:12px}
-.grade{font-family:"Bebas Neue",sans-serif;font-size:4rem;line-height:1;color:#c9141b;margin:3px 0}
+.grade{font-family:"Bebas Neue",sans-serif;font-size:3rem;line-height:1;color:#c9141b;margin:5px 0}
 .record{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:1px}
 .playoff{font-family:"Bebas Neue",sans-serif;font-size:2rem;letter-spacing:1.5px;font-weight:400;color:#155c8d;margin:8px 0 4px;line-height:1.1}
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
@@ -67,1850 +61,327 @@ button{font:inherit}
 .role{font-weight:800}
 .result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
 .result-foot{text-align:center;color:#777;font-size:.72rem;margin-top:12px}
-#footer-container{margin-top:35px}
-
-/* Head-to-Head */
-.h2h-panel{margin-top:20px;padding:18px;background:#f7f7f7;border:1px solid var(--line);border-radius:10px}
-.h2h-panel h2{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;margin:0 0 5px;letter-spacing:1px}
-.h2h-intro{color:#666;font-size:.9rem;line-height:1.5;margin:0 0 15px}
-.h2h-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.h2h-upload{background:white;border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
-.h2h-upload label{display:block;font-weight:800;margin-bottom:10px}
-.h2h-upload input[type=file]{width:100%;font-size:.8rem}
-.h2h-upload input[type=number],.h2h-upload input[type=text]{width:100%;margin-top:10px;padding:9px;border:1px solid #ccc;border-radius:6px;font:inherit}
-.h2h-status{color:#666;font-size:.9rem;line-height:1.5;margin:12px 0}
-.h2h-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;margin:20px 0;padding:20px 10px;background:white;border-radius:10px}
-.h2h-team-score{font-family:"Bebas Neue",sans-serif;font-size:3.5rem;line-height:1}
-.h2h-team-name{font-size:.85rem;font-weight:800;margin-bottom:5px;overflow-wrap:anywhere}
-.h2h-divider{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;color:#888}
+.h2h-panel{margin-top:18px;padding:18px;background:#f7f7f7;border:1px solid var(--line);border-radius:10px}
+.h2h-panel h2{font-family:"Bebas Neue",sans-serif;font-size:1.9rem;letter-spacing:1px;margin:0 0 5px}
+.h2h-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.h2h-upload{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
+.h2h-upload label{display:block;font-weight:800;margin-bottom:8px}
+.h2h-upload input{width:100%;font-size:.82rem}
+.h2h-status{font-size:.88rem;color:#666;line-height:1.45;margin:12px 0}
+.h2h-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:17px 0;padding:18px 8px;background:#fff;border-radius:9px}
+.h2h-team-name{font-size:.85rem;font-weight:800;overflow-wrap:anywhere;margin-bottom:5px}
+.h2h-team-score{font-family:"Bebas Neue",sans-serif;font-size:3.6rem;line-height:1}
+.h2h-vs{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;color:#888}
 .h2h-winner{font-family:"Bebas Neue",sans-serif;font-size:1.8rem;text-align:center;color:var(--blue);margin:10px 0}
-.h2h-details{font-size:.85rem;color:#666;text-align:center;line-height:1.5}
-.h2h-line-score{width:100%;border-collapse:collapse;background:white;margin-top:15px;font-size:.85rem}
-.h2h-line-score th,.h2h-line-score td{padding:9px 7px;text-align:center;border-bottom:1px solid #eee}
-.h2h-line-score th{color:#777;font-size:.7rem;text-transform:uppercase}
-.h2h-line-score td:first-child,.h2h-line-score th:first-child{text-align:left;font-weight:800}
-.h2h-line-score td:last-child,.h2h-line-score th:last-child{font-weight:800}
-.h2h-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.h2h-actions button{flex:1;min-width:130px}
-
-@media(max-width:760px){
-.options{grid-template-columns:repeat(2,minmax(0,1fr))}
-.player-option:last-child{grid-column:span 2}
-.roster-strip{grid-template-columns:repeat(2,1fr)}
-.result-grid{grid-template-columns:1fr 1fr;gap:7px}
-.page-wrap{width:94%}
-.results-head{margin-bottom:5px}
-.results .roster-table th,.roster-table td{padding:5px 3px}
-.roster-table{font-size:.7rem}
-.roster-table th{font-size:.58rem}
-.result-actions{margin-top:10px}
-.result-foot{margin-top:7px}
-}
-@media(max-width:600px){
-.h2h-upload-grid{grid-template-columns:1fr}
-.h2h-team-score{font-size:2.8rem}
-}
-@media(max-width:420px){
-.options{gap:7px}
-.player-option{padding:10px 9px}
-.player-name{font-size:.86rem}
-.player-stat{font-size:.74rem}
-.panel{padding:13px}
-.grade{font-size:3.3rem}
-.record{font-size:2rem}
-.roster-table{font-size:.74rem}
-.h2h-panel{padding:13px}
-.h2h-scoreboard{gap:5px;padding:15px 5px}
-}
-@media print{
-body{background:#fff}
-.page-wrap{width:100%;margin:0}
-.panel{box-shadow:none}
-.result-actions,#footer-container,header,nav{display:none!important}
-}
+.h2h-details{text-align:center;font-size:.85rem;color:#666;line-height:1.5}
+.h2h-line{width:100%;border-collapse:collapse;background:white;margin-top:12px;font-size:.83rem}
+.h2h-line th,.h2h-line td{padding:7px 5px;border-bottom:1px solid #eee;text-align:center}
+.h2h-line th:first-child,.h2h-line td:first-child{text-align:left}
+#footer-container{margin-top:35px}
+@media(max-width:760px){.options{grid-template-columns:repeat(2,minmax(0,1fr))}.player-option:last-child{grid-column:span 2}.roster-strip{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:1fr 1fr;gap:7px}.page-wrap{width:94%}.results-head{margin-bottom:5px}.results .roster-table th,.roster-table td{padding:5px 3px}.roster-table{font-size:.7rem}.roster-table th{font-size:.58rem}.result-actions{margin-top:10px}.result-foot{margin-top:7px}}
+@media(max-width:600px){.h2h-upload-grid{grid-template-columns:1fr}.h2h-team-score{font-size:2.8rem}}
+@media(max-width:420px){.options{gap:7px}.player-option{padding:10px 9px}.player-name{font-size:.86rem}.player-stat{font-size:.74rem}.panel{padding:13px}.grade{font-size:2.7rem}.record{font-size:2rem}.roster-table{font-size:.74rem}}
+@media print{body{background:#fff}.page-wrap{width:100%;margin:0}.panel{box-shadow:none}.result-actions,#footer-container,header,nav{display:none!important}}
 </style>
-
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1009184751283570" crossorigin="anonymous"></script>
 </head>
-
 <body>
-
 <script src="header.js"></script>
-
 <main class="page-wrap">
-
 <div class="game-heading" id="game-heading">
-    <div class="subtitle">Diamond City Sports</div>
-    <h1 class="big-t">BWBL Roster Builder</h1>
-    <p class="intro">Draft five hitters and three pitchers without going over budget.</p>
+<div class="subtitle">Diamond City Sports</div>
+<h1 class="big-t">BWBL Roster Builder</h1>
+<p class="intro">Draft five hitters and three pitchers without going over budget.</p>
 </div>
-
-<section id="loading" class="panel loading">
-    Loading the latest BWBL career stats...
-</section>
-
+<section id="loading" class="panel loading">Loading the latest BWBL career stats...</section>
 <section id="error" class="panel error hidden"></section>
-
 <section id="draft" class="panel hidden">
-
-    <div class="topline">
-        <div class="eyebrow" id="round-count">ROUND 1 OF 8</div>
-        <button class="budget-button" id="budget-button" type="button">
-            Budget: <strong id="budget-left">$15</strong> left
-        </button>
-    </div>
-
-    <div class="progress">
-        <div id="progress-bar"></div>
-    </div>
-
-    <h2 class="round-title" id="round-title"></h2>
-    <p class="round-help" id="round-help"></p>
-
-    <div class="options" id="options"></div>
-
-    <div class="notice" id="draft-notice">
-        Each player appears only once during your draft. Career longevity is heavily weighted when ranking players.
-    </div>
-
-    <div class="roster-strip" id="roster-strip"></div>
-
+<div class="topline">
+<div class="eyebrow" id="round-count">ROUND 1 OF 8</div>
+<button class="budget" id="budget-button" type="button">Budget: <strong id="budget-left">$15</strong> left</button>
+</div>
+<div class="progress"><div id="progress-bar"></div></div>
+<h2 class="round-title" id="round-title"></h2>
+<p class="round-help" id="round-help"></p>
+<div class="options" id="options"></div>
+<div class="notice" id="draft-notice">Each player appears only once during your draft. Career longevity is heavily weighted when ranking players.</div>
+<div class="roster-strip" id="roster-strip"></div>
 </section>
-
 <section id="results" class="panel hidden"></section>
-
 </main>
-
 <div id="footer-container"></div>
-
 <script>
 (() => {
 "use strict";
-
-// --------------------------------------------------
-// DATA SOURCES
-// --------------------------------------------------
-
-const SHEET_ID = "10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM";
-
-const HITTING_URL =
-`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1351179410`;
-
-const PITCHING_URL =
-`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1341972330`;
-
-// --------------------------------------------------
-// DRAFT ROUNDS
-// --------------------------------------------------
-
-const ROUNDS = [
-    {slot:"Leadoff",type:"hitter",key:"AVG",label:"Batting Average",help:"Your table-setter who gets on base."},
-    {slot:"2 Hitter",type:"hitter",key:"AVG",label:"Batting Average",help:"Your consistent bat who puts balls in play."},
-    {slot:"3 Hitter",type:"hitter",key:"OPS",label:"OPS",help:"Your all-around talent."},
-    {slot:"Cleanup",type:"hitter",key:"HR",label:"Home Runs",help:"Your power bat who can drive in runs."},
-    {slot:"End of Order",type:"hitter",key:"OPS",label:"OPS",help:"Your rally starter who can set up the top of the order."},
-    {slot:"Ace",type:"pitcher",key:"ERA",label:"ERA",help:"Your workhorse starter."},
-    {slot:"Reliever",type:"pitcher",key:"ERA",label:"ERA",help:"Your middle-inning bridge who can pick up the slack."},
-    {slot:"Closer",type:"pitcher",key:"K",label:"Strikeouts",help:"Your power arm you can rely on in the clutch."}
+const SHEET_ID="10_o08RpZl0erhsU5kb2RT-Bga5h3y1EM6U1SgIZ9DOM";
+const HITTING_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1351179410`;
+const PITCHING_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1341972330`;
+const ROUNDS=[
+{slot:"Leadoff",type:"hitter",key:"AVG",help:"Your table-setter who gets on base."},
+{slot:"2 Hitter",type:"hitter",key:"AVG",help:"Your consistent bat who puts balls in play."},
+{slot:"3 Hitter",type:"hitter",key:"OPS",help:"Your all-around talent."},
+{slot:"Cleanup",type:"hitter",key:"HR",help:"Your power bat who can drive in runs."},
+{slot:"End of Order",type:"hitter",key:"OPS",help:"Your rally starter who can set up the top of the order."},
+{slot:"Ace",type:"pitcher",key:"ERA",help:"Your workhorse starter."},
+{slot:"Reliever",type:"pitcher",key:"ERA",help:"Your middle-inning bridge who can pick up the slack."},
+{slot:"Closer",type:"pitcher",key:"K",help:"Your power arm you can rely on in the clutch."}
 ];
-
-// --------------------------------------------------
-// GAME STATE
-// --------------------------------------------------
-
-const state = {
-    players:[],
-    round:0,
-    budget:15,
-    totalBudget:15,
-    budgetStreak:0,
-    budgetBonusClaimed:false,
-    roster:[],
-    seenPlayers:new Set()
-};
-
-const $ = id => document.getElementById(id);
-
-// --------------------------------------------------
-// BUDGET EASTER EGG
-// Click Budget 15 times consecutively to earn $10.
-// Clicking anything else resets the streak.
-// --------------------------------------------------
-
-$("budget-button").addEventListener("click",()=>{
-
-    if(state.budgetBonusClaimed)return;
-
-    state.budgetStreak++;
-
-    if(state.budgetStreak>=15){
-
-        state.budget+=10;
-        state.totalBudget+=10;
-        state.budgetBonusClaimed=true;
-
-        $("budget-left").textContent=`$${state.budget}`;
-
-        $("draft-notice").textContent=
-            "Easter egg unlocked! You earned an extra $10 for your budget.";
-
-    }else{
-
-        const remaining=15-state.budgetStreak;
-
-        if(state.budgetStreak>=10){
-            $("draft-notice").textContent=
-                `${remaining} more ${remaining===1?"click":"clicks"} to unlock the budget bonus...`;
-        }
-
-    }
-
-});
-
-document.addEventListener("click",event=>{
-
-    if(!event.target.closest("#budget-button")){
-        state.budgetStreak=0;
-    }
-
-});
-
-// --------------------------------------------------
-// CSV AND DATA HELPERS
-// --------------------------------------------------
-
+const state={players:[],round:0,budget:15,roster:[],seenPlayers:new Set(),budgetStreak:0,budgetBonusClaimed:false};
+const $=id=>document.getElementById(id);
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function parseCSV(text){
-
-    const rows=[];
-    let row=[],cell="",quoted=false;
-
-    for(let i=0;i<text.length;i++){
-
-        const c=text[i];
-        const n=text[i+1];
-
-        if(c==='"'&&quoted&&n==='"'){
-            cell+='"';
-            i++;
-        }
-        else if(c==='"'){
-            quoted=!quoted;
-        }
-        else if(c===','&&!quoted){
-            row.push(cell);
-            cell="";
-        }
-        else if((c==='\n'||c==='\r')&&!quoted){
-
-            if(c==='\r'&&n==='\n')i++;
-
-            row.push(cell);
-
-            if(row.some(v=>v.trim())){
-                rows.push(row);
-            }
-
-            row=[];
-            cell="";
-        }
-        else{
-            cell+=c;
-        }
-    }
-
-    row.push(cell);
-
-    if(row.some(v=>v.trim())){
-        rows.push(row);
-    }
-
-    const headers=(rows.shift()||[])
-        .map(x=>x.trim().replace(/^\uFEFF/,""));
-
-    return rows.map(r=>
-        Object.fromEntries(
-            headers.map((h,i)=>[h,(r[i]??"").trim()])
-        )
-    );
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(c==='"'&&quoted&&n==='"'){cell+='"';i++}
+  else if(c==='"')quoted=!quoted;
+  else if(c===","&&!quoted){row.push(cell);cell=""}
+  else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}
+  else cell+=c;
+ }
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ const headers=(rows.shift()||[]).map(x=>x.trim().replace(/^\uFEFF/,""));
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??"").trim()])));
 }
-
-function num(v){
-
-    if(v===undefined||v===null||v===""){
-        return 0;
-    }
-
-    return Number(
-        String(v).replace(/,/g,"").replace(/%/g,"")
-    )||0;
-}
-
-function cleanName(v){
-
-    return String(v||"")
-        .replace(/\u00a0/g," ")
-        .replace(/\?/g,"")
-        .replace(/\s+/g," ")
-        .trim();
-}
-
-function normalizeHitter(p){
-
-    const ab=num(p.AB);
-    const obp=num(p.OBP);
-    const avg=num(p.AVG);
-    const tb=num(p.TB);
-
-    let ops=num(p.OPS);
-
-    if(!ops){
-        ops=obp+(ab?tb/ab:0);
-    }
-
-    return {
-        ...p,
-        name:cleanName(p.Name),
-        type:"hitter",
-        GP:num(p.GP),
-        AB:ab,
-        H:num(p.H),
-        AVG:avg,
-        HR:num(p.HR),
-        OPS:ops,
-        OBP:obp,
-        TB:tb,
-        RBI:num(p.RBI),
-        R:num(p.R)
-    };
-}
-
-function normalizePitcher(p){
-
-    return {
-        ...p,
-        name:cleanName(p.Name),
-        type:"pitcher",
-        GP:num(p.GP||p.G),
-        IP:num(p.IP),
-        K:num(p.K),
-        ERA:num(p.ERA),
-        WHIP:num(p.WHIP)
-    };
-}
-
-function deduplicatePlayers(players){
-
-    const unique=new Map();
-
-    players.forEach(p=>{
-
-        const key=p.type+"-"+p.name.toLowerCase();
-
-        if(!unique.has(key)){
-            unique.set(key,p);
-            return;
-        }
-
-        const old=unique.get(key);
-
-        const oldVolume=p.type==="hitter"?old.GP:old.IP;
-        const newVolume=p.type==="hitter"?p.GP:p.IP;
-
-        if(newVolume>oldVolume){
-            unique.set(key,p);
-        }
-
-    });
-
-    return [...unique.values()];
-}
-
+function num(v){return v===undefined||v===null||v===""?0:Number(String(v).replace(/,/g,"").replace(/%/g,""))||0}
+function cleanName(v){return String(v||"").replace(/\u00a0/g," ").replace(/\?/g,"").replace(/\s+/g," ").trim()}
+function normalizeHitter(p){const ab=num(p.AB),obp=num(p.OBP),avg=num(p.AVG),tb=num(p.TB);let ops=num(p.OPS);if(!ops)ops=obp+(ab?tb/ab:0);return {...p,name:cleanName(p.Name),type:"hitter",GP:num(p.GP),AB:ab,H:num(p.H),AVG:avg,HR:num(p.HR),OPS:ops,OBP:obp,TB:tb,RBI:num(p.RBI),R:num(p.R)}}
+function normalizePitcher(p){return {...p,name:cleanName(p.Name),type:"pitcher",GP:num(p.GP||p.G),IP:num(p.IP),K:num(p.K),ERA:num(p.ERA),WHIP:num(p.WHIP)}}
+function deduplicatePlayers(players){const unique=new Map();players.forEach(p=>{const key=p.type+"-"+p.name.toLowerCase();if(!unique.has(key)){unique.set(key,p);return}const old=unique.get(key),ov=p.type==="hitter"?old.GP:old.IP,nv=p.type==="hitter"?p.GP:p.IP;if(nv>ov)unique.set(key,p)});return [...unique.values()]}
 async function loadData(){
-
-    const [hr,pr]=await Promise.all([
-        fetch(HITTING_URL,{cache:"no-store"}),
-        fetch(PITCHING_URL,{cache:"no-store"})
-    ]);
-
-    if(!hr.ok||!pr.ok){
-        throw new Error(
-            "Google Sheets could not be reached. Make sure both stats tabs are accessible as CSV exports."
-        );
-    }
-
-    const [ht,pt]=await Promise.all([
-        hr.text(),
-        pr.text()
-    ]);
-
-    if(ht.trim().startsWith("<")||pt.trim().startsWith("<")){
-        throw new Error(
-            "Google Sheets returned a sign-in page instead of CSV data. Check that the spreadsheet is publicly viewable."
-        );
-    }
-
-    const hitters=parseCSV(ht)
-        .map(normalizeHitter)
-        .filter(p=>p.name&&p.GP>0);
-
-    const pitchers=parseCSV(pt)
-        .map(normalizePitcher)
-        .filter(p=>p.name&&p.IP>0);
-
-    if(!hitters.length||!pitchers.length){
-        throw new Error(
-            "The live sheet loaded, but player rows could not be read. Check the tab IDs and column headings."
-        );
-    }
-
-    state.players=deduplicatePlayers([
-        ...hitters,
-        ...pitchers
-    ]);
+ const [hr,pr]=await Promise.all([fetch(HITTING_URL,{cache:"no-store"}),fetch(PITCHING_URL,{cache:"no-store"})]);
+ if(!hr.ok||!pr.ok)throw new Error("Google Sheets could not be reached. Make sure both stats tabs are accessible as CSV exports.");
+ const [ht,pt]=await Promise.all([hr.text(),pr.text()]);
+ if(ht.trim().startsWith("<")||pt.trim().startsWith("<"))throw new Error("Google Sheets returned a sign-in page instead of CSV data. Check that the spreadsheet is publicly viewable.");
+ const hitters=parseCSV(ht).map(normalizeHitter).filter(p=>p.name&&p.GP>0);
+ const pitchers=parseCSV(pt).map(normalizePitcher).filter(p=>p.name&&p.IP>0);
+ if(!hitters.length||!pitchers.length)throw new Error("The live sheet loaded, but player rows could not be read. Check the tab IDs and column headings.");
+ state.players=deduplicatePlayers([...hitters,...pitchers]);
 }
-
-// --------------------------------------------------
-// PLAYER RANKING
-// Longevity receives 85% of the ranking weight.
-// --------------------------------------------------
-
-const scoreCache = new WeakMap();
-const rankedPools = new Map();
-
-function upperPercentile(sortedValues,value){
-
-    let low=0;
-    let high=sortedValues.length;
-
-    while(low<high){
-
-        const mid=(low+high)>>1;
-
-        if(sortedValues[mid]<=value){
-            low=mid+1;
-        }else{
-            high=mid;
-        }
-
-    }
-
-    return sortedValues.length?low/sortedValues.length:0;
-}
-
+const scoreCache=new WeakMap(),rankedPools=new Map();
+function upperPercentile(sorted,value){let low=0,high=sorted.length;while(low<high){const mid=(low+high)>>1;if(sorted[mid]<=value)low=mid+1;else high=mid}return sorted.length?low/sorted.length:0}
 function buildScoreCache(){
-
-    rankedPools.clear();
-
-    const metrics={
-        hitter:["GP","AB","H","HR","OPS","AVG"],
-        pitcher:["IP","K","ERA"]
-    };
-
-    const pools={
-        hitter:state.players.filter(p=>p.type==="hitter"),
-        pitcher:state.players.filter(p=>p.type==="pitcher")
-    };
-
-    Object.entries(pools).forEach(([type,pool])=>{
-
-        const sortedMetrics={};
-
-        metrics[type].forEach(metric=>{
-
-            sortedMetrics[metric]=pool
-                .map(p=>Number(p[metric])||0)
-                .sort((a,b)=>a-b);
-
-        });
-
-        pool.forEach(player=>{
-
-            const scores={};
-
-            metrics[type].forEach(metric=>{
-
-                const value=Number(player[metric])||0;
-
-                scores[metric]=upperPercentile(
-                    sortedMetrics[metric],
-                    value
-                );
-
-                if(metric==="ERA"){
-                    scores[metric]=1-scores[metric];
-                }
-
-            });
-
-            const longevity=type==="hitter"
-                ?scores.GP*.65+scores.AB*.35
-                :scores.IP;
-
-            const performance=type==="hitter"
-                ?(scores.H+scores.HR+scores.OPS+scores.AVG)/4
-                :(scores.K+scores.ERA)/2;
-
-            scoreCache.set(player,{
-                longevity,
-                metrics:scores,
-                overall:longevity*.85+performance*.15
-            });
-
-        });
-
-    });
-
-    ROUNDS.forEach(round=>{
-
-        const key=`${round.type}|${round.key}`;
-
-        if(rankedPools.has(key))return;
-
-        const sorted=[...pools[round.type]].sort((a,b)=>{
-
-            const scoreA=scoreCache.get(a);
-            const scoreB=scoreCache.get(b);
-
-            const roleA=
-                scoreA.longevity*.85+
-                scoreA.metrics[round.key]*.15;
-
-            const roleB=
-                scoreB.longevity*.85+
-                scoreB.metrics[round.key]*.15;
-
-            return roleA-roleB;
-
-        });
-
-        rankedPools.set(key,sorted);
-
-    });
-
+ rankedPools.clear();
+ const metrics={hitter:["GP","AB","H","HR","OPS","AVG"],pitcher:["IP","K","ERA"]};
+ const pools={hitter:state.players.filter(p=>p.type==="hitter"),pitcher:state.players.filter(p=>p.type==="pitcher")};
+ Object.entries(pools).forEach(([type,pool])=>{
+  const sorted={};metrics[type].forEach(m=>sorted[m]=pool.map(p=>Number(p[m])||0).sort((a,b)=>a-b));
+  pool.forEach(p=>{const scores={};metrics[type].forEach(m=>{scores[m]=upperPercentile(sorted[m],Number(p[m])||0);if(m==="ERA")scores[m]=1-scores[m]});
+   const longevity=type==="hitter"?scores.GP*.65+scores.AB*.35:scores.IP;
+   const performance=type==="hitter"?(scores.H+scores.HR+scores.OPS+scores.AVG)/4:(scores.K+scores.ERA)/2;
+   scoreCache.set(p,{longevity,metrics:scores,overall:longevity*.85+performance*.15});
+  });
+ });
+ ROUNDS.forEach(r=>{const key=`${r.type}|${r.key}`;if(rankedPools.has(key))return;rankedPools.set(key,[...pools[r.type]].sort((a,b)=>roleScore(a,r)-roleScore(b,r)))});
 }
-
-function getRoleScore(player,round){
-
-    const cached=scoreCache.get(player);
-
-    if(!cached)return 0;
-
-    return cached.longevity*.85+
-           cached.metrics[round.key]*.15;
-}
-
-function getOverallScore(player){
-
-    return scoreCache.get(player)?.overall||0;
-}
-
-// --------------------------------------------------
-// OPTION GENERATION
-// --------------------------------------------------
-
+function roleScore(p,r){const c=scoreCache.get(p);return c?c.longevity*.85+c.metrics[r.key]*.15:0}
+function getOverallScore(p){return scoreCache.get(p)?.overall||0}
 function makeOptions(round){
-
-    const key=`${round.type}|${round.key}`;
-
-    const sorted=(rankedPools.get(key)||[]).filter(p=>
-        !state.seenPlayers.has(p.name.toLowerCase())
-    );
-
-    if(sorted.length<5){
-        throw new Error(
-            "There are not enough unique players remaining to complete this draft."
-        );
-    }
-
-    const picks=[];
-    const anomalyChance=0.08;
-
-    for(let cost=0;cost<=4;cost++){
-
-        let target=(cost/4)*(sorted.length-1);
-
-        if(Math.random()<anomalyChance){
-
-            if(cost<=1){
-                target=sorted.length*(.55+Math.random()*.40);
-            }else{
-                target=sorted.length*(.05+Math.random()*.40);
-            }
-
-        }else{
-
-            const variation=sorted.length*.025;
-            target+=(Math.random()*2-1)*variation;
-
-        }
-
-        target=Math.max(0,Math.min(sorted.length-1,target));
-
-        let candidate=null;
-        let bestDistance=Infinity;
-
-        for(let i=0;i<sorted.length;i++){
-
-            const player=sorted[i];
-
-            if(picks.some(p=>p.name===player.name)){
-                continue;
-            }
-
-            const distance=Math.abs(i-target);
-
-            if(distance<bestDistance){
-                bestDistance=distance;
-                candidate=player;
-            }
-
-        }
-
-        if(candidate){
-            picks.push({...candidate,cost});
-        }
-
-    }
-
-    picks.forEach(p=>{
-        state.seenPlayers.add(p.name.toLowerCase());
-    });
-
-    return picks;
+ const sorted=(rankedPools.get(`${round.type}|${round.key}`)||[]).filter(p=>!state.seenPlayers.has(p.name.toLowerCase()));
+ if(sorted.length<5)throw new Error("There are not enough unique players remaining to complete this draft.");
+ const picks=[];
+ for(let cost=0;cost<=4;cost++){
+  let target=(cost/4)*(sorted.length-1);
+  if(Math.random()<.08)target=cost<=1?sorted.length*(.55+Math.random()*.40):sorted.length*(.05+Math.random()*.40);
+  else target+=(Math.random()*2-1)*sorted.length*.025;
+  target=clamp(target,0,sorted.length-1);let candidate=null,best=Infinity;
+  for(let i=0;i<sorted.length;i++){const p=sorted[i];if(picks.some(x=>x.name===p.name))continue;const d=Math.abs(i-target);if(d<best){best=d;candidate=p}}
+  if(candidate)picks.push({...candidate,cost});
+ }
+ picks.forEach(p=>state.seenPlayers.add(p.name.toLowerCase()));return picks;
 }
-
-// --------------------------------------------------
-// DISPLAY HELPERS
-// --------------------------------------------------
-
-function escapeHTML(s){
-
-    return String(s).replace(/[&<>"']/g,c=>({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
-    }[c]));
-}
-
-function statText(p,round){
-
-    if(p.type==="pitcher"){
-
-        if(round.key==="ERA"){
-            return `${p.ERA.toFixed(2)} ERA · ${p.IP.toFixed(1)} IP`;
-        }
-
-        return `${p.K} K · ${p.IP.toFixed(1)} IP`;
-    }
-
-    if(round.key==="AVG"){
-        return `${p.AVG.toFixed(3)} AVG · ${p.GP} GP`;
-    }
-
-    if(round.key==="OPS"){
-        return `${p.OPS.toFixed(3)} OPS · ${p.GP} GP`;
-    }
-
-    if(round.key==="HR"){
-        return `${p.HR} HR · ${p.GP} GP`;
-    }
-
-    return `${p.AVG.toFixed(3)} AVG`;
-}
-
-function renderRosterStrip(){
-
-    $("roster-strip").innerHTML=ROUNDS.map((r,i)=>{
-
-        const entry=state.roster.find(x=>x.round===i);
-
-        return `
-            <div class="roster-chip">
-                <small>${escapeHTML(r.slot)}</small>
-                <strong>
-                    ${entry
-                        ?escapeHTML(entry.player.name)
-                        :"Waiting for pick"}
-                </strong>
-            </div>
-        `;
-
-    }).join("");
-
-}
-
-// --------------------------------------------------
-// DRAFT ROUND
-// --------------------------------------------------
-
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function statText(p,r){if(p.type==="pitcher")return r.key==="ERA"?`${p.ERA.toFixed(2)} ERA · ${p.IP.toFixed(1)} IP`:`${p.K} K · ${p.IP.toFixed(1)} IP`;if(r.key==="AVG")return `${p.AVG.toFixed(3)} AVG · ${p.GP} GP`;if(r.key==="OPS")return `${p.OPS.toFixed(3)} OPS · ${p.GP} GP`;if(r.key==="HR")return `${p.HR} HR · ${p.GP} GP`;return `${p.AVG.toFixed(3)} AVG`}
+function renderRosterStrip(){$("roster-strip").innerHTML=ROUNDS.map((r,i)=>{const e=state.roster.find(x=>x.round===i);return `<div class="roster-chip"><small>${escapeHTML(r.slot)}</small><strong>${e?escapeHTML(e.player.name):"Waiting for pick"}</strong></div>`}).join("")}
 function renderRound(){
-
-    const round=ROUNDS[state.round];
-
-    $("round-count").textContent=
-        `ROUND ${state.round+1} OF 8`;
-
-    $("budget-left").textContent=`$${state.budget}`;
-
-    $("progress-bar").style.width=
-        `${state.round/8*100}%`;
-
-    $("round-title").textContent=
-        `Choose Your ${round.slot}`;
-
-    $("round-help").textContent=round.help;
-
-    const options=makeOptions(round);
-
-    $("options").innerHTML=options.map((p,index)=>`
-
-        <button
-            class="player-option"
-            type="button"
-            data-index="${index}"
-            ${p.cost>state.budget?"disabled":""}
-        >
-            <span class="price">
-                ${p.cost===0?"FREE":`$${p.cost}`}
-            </span>
-
-            <span class="player-name">
-                ${escapeHTML(p.name)}
-            </span>
-
-            <span class="player-stat">
-                ${escapeHTML(statText(p,round))}
-            </span>
-
-            <span class="pick-label">
-                Draft player
-            </span>
-        </button>
-
-    `).join("");
-
-    $("options").querySelectorAll("button").forEach(btn=>{
-
-        btn.addEventListener("click",()=>{
-
-            const p=options[Number(btn.dataset.index)];
-
-            if(!p||p.cost>state.budget)return;
-
-            state.roster.push({
-                round:state.round,
-                slot:round.slot,
-                player:p,
-                cost:p.cost
-            });
-
-            state.budget-=p.cost;
-            state.round++;
-
-            if(state.round===8){
-                showResults();
-            }else{
-                renderRound();
-            }
-
-        });
-
-    });
-
-    renderRosterStrip();
+ const r=ROUNDS[state.round];$("round-count").textContent=`ROUND ${state.round+1} OF 8`;$("budget-left").textContent=`$${state.budget}`;$("progress-bar").style.width=`${state.round/8*100}%`;$("round-title").textContent=`Choose Your ${r.slot}`;$("round-help").textContent=r.help;
+ const options=makeOptions(r);$("options").innerHTML=options.map((p,i)=>`<button class="player-option" type="button" data-index="${i}" ${p.cost>state.budget?"disabled":""}><span class="price">${p.cost===0?"FREE":`$${p.cost}`}</span><span class="player-name">${escapeHTML(p.name)}</span><span class="player-stat">${escapeHTML(statText(p,r))}</span><span class="pick-label">Draft player</span></button>`).join("");
+ $("options").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{const p=options[Number(btn.dataset.index)];if(!p||p.cost>state.budget)return;state.roster.push({round:state.round,slot:r.slot,player:p,cost:p.cost});state.budget-=p.cost;state.round++;if(state.round===8)showResults();else renderRound()}));
+ renderRosterStrip();
 }
-
-// --------------------------------------------------
-// TEAM GRADING
-// --------------------------------------------------
-
-function clamp(n,min,max){
-    return Math.max(min,Math.min(max,n));
-}
-
 function calculateGrade(){
-
-    const spent=state.totalBudget-state.budget;
-    const remainingPenalty=state.budget*5;
-
-    if(spent===0){
-        return 5;
-    }
-
-    let totalQuality=0;
-
-    state.roster.forEach(entry=>{
-
-        const round=ROUNDS[entry.round];
-
-        const overall=getOverallScore(entry.player);
-        const role=getRoleScore(entry.player,round);
-
-        totalQuality+=overall*.80+role*.20;
-
-    });
-
-    const averageQuality=totalQuality/8;
-
-    const spendingScore=(spent/state.totalBudget)*80;
-    const playerScore=averageQuality*15;
-
-    return clamp(
-        Math.round(
-            5+
-            spendingScore+
-            playerScore-
-            remainingPenalty
-        ),
-        5,
-        100
-    );
+ const totalBudget=state.budgetBonusClaimed?25:15,spent=totalBudget-state.budget,remaining=state.budget;
+ if(spent===0)return 5;
+ let quality=0;state.roster.forEach(e=>{const r=ROUNDS[e.round];quality+=getOverallScore(e.player)*.8+roleScore(e.player,r)*.2});
+ const average=quality/8,spendingScore=clamp(spent/totalBudget,0,1)*80,playerScore=average*15,remainingPenalty=remaining*5;
+ return clamp(Math.round(5+spendingScore+playerScore-remainingPenalty),5,100);
 }
-
-// --------------------------------------------------
-// SEASON SIMULATION
-// This remains a 20-game season.
-// --------------------------------------------------
-
-function seededRandom(seed){
-
-    let x=seed|0;
-
-    return ()=>{
-
-        x=(x+0x6D2B79F5)|0;
-
-        let t=Math.imul(x^(x>>>15),1|x);
-
-        t=(t+Math.imul(t^(t>>>7),61|t))^t;
-
-        return ((t^(t>>>14))>>>0)/4294967296;
-
-    };
-}
-
+function seededRandom(seed){let x=seed|0;return ()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}
 function simulate(grade){
-
-    const seed=state.roster.reduce((s,e)=>
-        s+
-        e.player.name.length*31+
-        Math.round(getOverallScore(e.player)*100)+
-        e.cost*17,
-        grade*97
-    );
-
-    const rand=seededRandom(seed);
-
-    if(grade<=5){
-        return Math.floor(rand()*3);
-    }
-
-    const winChance=clamp(
-        .03+((grade-5)/95)*.62,
-        .03,
-        .65
-    );
-
-    let wins=0;
-
-    for(let i=0;i<20;i++){
-        if(rand()<winChance){
-            wins++;
-        }
-    }
-
-    return wins;
+ const seed=state.roster.reduce((s,e)=>s+e.player.name.length*31+Math.round(getOverallScore(e.player)*100)+e.cost*17,grade*97),rand=seededRandom(seed);
+ if(grade<=5)return Math.floor(rand()*3);
+ const chance=clamp(.08+((grade-5)/95)*.62,.08,.70);let wins=0;for(let i=0;i<20;i++)if(rand()<chance)wins++;return wins;
 }
-
 function playoffResult(wins,grade){
-
-    if(wins<12){
-        return "Missed the playoffs";
-    }
-
-    const rand=seededRandom(
-        grade*211+wins*37
-    )();
-
-    if(wins>=18&&rand>.30){
-        return "Won the World Series";
-    }
-
-    if(rand>.77){
-        return "Lost in the World Series";
-    }
-
-    if(rand>.38){
-        return "Lost in the semifinals";
-    }
-
-    return "First-round exit";
+ // Playoff teams can get hot: a small random wildcard chance makes a deep run possible.
+ const rand=seededRandom(grade*211+wins*37+Math.floor(Math.random()*100000))();
+ if(wins<12){if(wins>=9&&rand>.88)return "Won the World Series";if(wins>=8&&rand>.965)return "Lost in the World Series";return "Missed the playoffs"}
+ // A qualifying team has a meaningful but not guaranteed championship path.
+ if(wins>=17&&rand>.18)return "Won the World Series";
+ if(rand>.48)return "Won the World Series";
+ if(rand>.30)return "Lost in the World Series";
+ if(rand>.12)return "Lost in the semifinals";
+ return "First-round exit";
 }
-
-// --------------------------------------------------
-// SHAREABLE RESULTS
-// --------------------------------------------------
-
-function statLine(p){
-
-    if(p.type==="pitcher"){
-        return `${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`;
-    }
-
-    return `${p.AVG.toFixed(3)} AVG · ${p.OPS.toFixed(3)} OPS · ${p.HR} HR`;
-}
-
+function statLine(p){return p.type==="pitcher"?`${p.IP.toFixed(1)} IP · ${p.K} K · ${p.ERA.toFixed(2)} ERA`:`${p.AVG.toFixed(3)} AVG · ${p.OPS.toFixed(3)} OPS · ${p.HR} HR`}
 function makeShareURL(result){
-
-    const compact={
-        v:2,
-        g:result.grade,
-        w:result.wins,
-        p:result.playoff,
-        b:state.totalBudget-state.budget,
-        tb:state.totalBudget,
-
-        r:state.roster.map(e=>({
-            s:e.slot,
-            n:e.player.name,
-            c:e.cost,
-            t:e.player.type,
-            l:statLine(e.player)
-        }))
-    };
-
-    const bytes=new TextEncoder().encode(
-        JSON.stringify(compact)
-    );
-
-    let binary="";
-
-    bytes.forEach(b=>{
-        binary+=String.fromCharCode(b);
-    });
-
-    const token=btoa(binary)
-        .replace(/\+/g,"-")
-        .replace(/\//g,"_")
-        .replace(/=+$/,"");
-
-    return `${location.origin}${location.pathname}?result=${token}`;
+ const compact={v:2,g:result.grade,w:result.wins,p:result.playoff,b:(state.budgetBonusClaimed?25:15)-state.budget,r:state.roster.map(e=>({s:e.slot,n:e.player.name,c:e.cost,t:e.player.type,l:statLine(e.player)}))};
+ const bytes=new TextEncoder().encode(JSON.stringify(compact));let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));
+ const token=btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return `${location.origin}${location.pathname}?result=${token}`;
 }
-
-// --------------------------------------------------
-// COPY LINK
-// --------------------------------------------------
-
-async function copyURL(url){
-
-    try{
-
-        await navigator.clipboard.writeText(url);
-
-        const button=$("copy-result");
-
-        if(button){
-            button.textContent="Copied!";
-        }
-
-    }catch(e){
-
-        prompt("Copy your roster link:",url);
-
-    }
-
+async function copyURL(url){try{await navigator.clipboard.writeText(url);const b=$("copy-result");if(b)b.textContent="Copied!"}catch(e){prompt("Copy your roster link:",url)}}
+function resultTables(roster,shared=false){
+ const table=(entries,heading)=>`<div><div class="eyebrow">${heading}</div><table class="roster-table"><thead><tr><th>${heading==="STARTING LINEUP"?"Spot":"Role"}</th><th>Player</th><th>Cost</th></tr></thead><tbody>${entries.map(e=>`<tr><td class="role">${escapeHTML(shared?e.s:e.slot)}</td><td>${escapeHTML(shared?e.n:e.player.name)}<br><span style="color:#777;font-size:.7rem">${escapeHTML(shared?(e.l||""):statLine(e.player))}</span></td><td>${(shared?e.c:e.cost)===0?"Free":`$${shared?e.c:e.cost}`}</td></tr>`).join("")}</tbody></table></div>`;
+ return `<div class="result-grid">${table(roster.slice(0,5),"STARTING LINEUP")}${table(roster.slice(5),"PITCHING STAFF")}</div>`;
 }
-
-// --------------------------------------------------
-// HEAD-TO-HEAD: SCREENSHOT READING
-// --------------------------------------------------
-
-function showHeadToHead(){
-
-    const panel=$("head-to-head-panel");
-
-    if(!panel)return;
-
-    if(!panel.classList.contains("hidden")){
-        panel.classList.add("hidden");
-        return;
-    }
-
-    panel.classList.remove("hidden");
-
-    if(panel.dataset.initialized==="true")return;
-
-    panel.dataset.initialized="true";
-
-    panel.innerHTML=`
-
-        <h2>Head-to-Head Matchup</h2>
-
-        <p class="h2h-intro">
-            Upload the results screenshots for two different rosters.
-            The game will use each team's grade to simulate a five-inning BWBL matchup.
-            Games end early if a team leads by 20 runs. Tied games go to extra innings.
-        </p>
-
-        <div class="h2h-upload-grid">
-
-            <div class="h2h-upload">
-
-                <label for="h2h-file-1">Team 1 Results Screenshot</label>
-
-                <input
-                    type="file"
-                    id="h2h-file-1"
-                    accept="image/*"
-                >
-
-                <input
-                    type="text"
-                    id="h2h-name-1"
-                    value="Team 1"
-                    maxlength="35"
-                    placeholder="Team name"
-                >
-
-            </div>
-
-            <div class="h2h-upload">
-
-                <label for="h2h-file-2">Team 2 Results Screenshot</label>
-
-                <input
-                    type="file"
-                    id="h2h-file-2"
-                    accept="image/*"
-                >
-
-                <input
-                    type="text"
-                    id="h2h-name-2"
-                    value="Team 2"
-                    maxlength="35"
-                    placeholder="Team name"
-                >
-
-            </div>
-
-        </div>
-
-        <div class="h2h-status" id="h2h-status">
-            Upload both screenshots. The page will attempt to read each team's grade automatically.
-            You can also enter or correct a grade manually.
-        </div>
-
-        <div class="h2h-actions">
-
-            <button class="primary" id="h2h-simulate">
-                Simulate Game
-            </button>
-
-        </div>
-
-        <div id="h2h-output"></div>
-
-    `;
-
-    $("h2h-file-1").addEventListener("change",()=>{
-        readUploadedGrade(1);
-    });
-
-    $("h2h-file-2").addEventListener("change",()=>{
-        readUploadedGrade(2);
-    });
-
-    $("h2h-simulate").addEventListener("click",runHeadToHead);
-
+function addResultActions(url,shared=false){
+ const actions=$("results").querySelector(".result-actions");
+ if(!shared){const copy=document.createElement("button");copy.className="secondary";copy.id="copy-result";copy.textContent="Copy Link";copy.onclick=()=>copyURL(url);actions.append(copy)}
+ const again=document.createElement("button");again.className=shared?"primary":"secondary";again.id="new-draft";again.textContent=shared?"Build Your Own Roster":"Draft Again";again.onclick=()=>{if(shared){history.replaceState(null,"",location.pathname);location.reload()}else resetDraft()};actions.append(again);
+ const h2h=document.createElement("button");h2h.className="primary";h2h.id="head-to-head";h2h.textContent="Head-to-Head";h2h.onclick=showHeadToHead;actions.append(h2h);
 }
-
-// --------------------------------------------------
-// OCR: READ THE GRADE FROM A RESULTS SCREENSHOT
-// --------------------------------------------------
-
-async function readUploadedGrade(teamNumber){
-
-    const file=$(`h2h-file-${teamNumber}`).files[0];
-
-    if(!file)return;
-
-    const status=$("h2h-status");
-
-    if(!window.Tesseract){
-        status.textContent=
-            "Automatic screenshot reading is unavailable. Enter the grade manually in the box below the screenshot.";
-        return;
-    }
-
-    status.textContent=
-        `Reading Team ${teamNumber}'s screenshot...`;
-
-    try{
-
-        const result=await Tesseract.recognize(file,"eng");
-        const text=result.data.text;
-
-        const match=text.match(/(\d{1,3})\s*\/\s*100/);
-
-        if(match){
-
-            const grade=Number(match[1]);
-
-            if(grade>=5&&grade<=100){
-
-                $(`h2h-grade-${teamNumber}`).value=grade;
-
-                status.textContent=
-                    `Team ${teamNumber}: Read a grade of ${grade}/100. You can adjust it if necessary.`;
-
-                return;
-            }
-
-        }
-
-        status.textContent=
-            `Couldn't automatically identify Team ${teamNumber}'s grade. Enter the grade manually in the box.`;
-
-    }catch(error){
-
-        status.textContent=
-            `Couldn't read Team ${teamNumber}'s screenshot. Enter the grade manually in the box.`;
-
-    }
-
-}
-
-// --------------------------------------------------
-// HEAD-TO-HEAD: SCORE SIMULATION
-// Five innings, 20-run mercy rule, extra innings.
-// --------------------------------------------------
-
-function poisson(lambda){
-
-    const limit=Math.exp(-lambda);
-    let product=1;
-    let count=0;
-
-    do{
-        count++;
-        product*=Math.random();
-    }while(product>limit);
-
-    return count-1;
-}
-
-function simulateHeadToHead(grade1,grade2){
-
-    const averageGrade=(grade1+grade2)/2;
-
-    // Base scoring level is designed for a five-inning game.
-    const baseRunsPerInning=.45+(averageGrade/100)*.45;
-
-    // Better teams receive a scoring advantage.
-    // A substantial grade gap can create a convincing blowout.
-    const gradeDifference=(grade1-grade2)/100;
-    const advantage=Math.exp(gradeDifference*1.8);
-
-    const rates=[
-        clamp(baseRunsPerInning*advantage,.08,3.5),
-        clamp(baseRunsPerInning/advantage,.08,3.5)
-    ];
-
-    const scores=[0,0];
-    const innings=[[],[]];
-
-    let inning=0;
-    let mercyRule=false;
-    let extraInnings=0;
-
-    while(inning<5){
-
-        const runs1=poisson(rates[0]);
-        const runs2=poisson(rates[1]);
-
-        scores[0]+=runs1;
-        scores[1]+=runs2;
-
-        innings[0].push(runs1);
-        innings[1].push(runs2);
-
-        inning++;
-
-        if(Math.abs(scores[0]-scores[1])>=20){
-            mercyRule=true;
-            break;
-        }
-
-    }
-
-    // If tied after five innings, keep playing until there is a winner.
-    while(scores[0]===scores[1]&&!mercyRule){
-
-        const runs1=poisson(rates[0]);
-        const runs2=poisson(rates[1]);
-
-        scores[0]+=runs1;
-        scores[1]+=runs2;
-
-        innings[0].push(runs1);
-        innings[1].push(runs2);
-
-        inning++;
-        extraInnings++;
-
-        if(Math.abs(scores[0]-scores[1])>=20){
-            mercyRule=true;
-        }
-
-        // A safety limit for an extraordinarily unlikely extended tie.
-        if(extraInnings>=100&&scores[0]===scores[1]){
-            const winner=Math.random()<.5?0:1;
-            scores[winner]++;
-            innings[winner][innings[winner].length-1]++;
-        }
-
-    }
-
-    return{
-        scores,
-        innings,
-        totalInnings:inning,
-        extraInnings,
-        mercyRule,
-        rates
-    };
-
-}
-
-// --------------------------------------------------
-// HEAD-TO-HEAD: DISPLAY RESULT
-// --------------------------------------------------
-
-function runHeadToHead(){
-
-    const grade1=Number($("h2h-grade-1").value);
-    const grade2=Number($("h2h-grade-2").value);
-
-    const file1=$("h2h-file-1").files[0];
-    const file2=$("h2h-file-2").files[0];
-
-    if(!file1||!file2){
-
-        $("h2h-status").textContent=
-            "Please upload a results screenshot for both teams.";
-
-        return;
-    }
-
-    if(!Number.isFinite(grade1)||!Number.isFinite(grade2)||
-       grade1<5||grade1>100||grade2<5||grade2>100){
-
-        $("h2h-status").textContent=
-            "Please make sure both team grades are between 5 and 100. If automatic reading did not work, enter the grades manually.";
-
-        return;
-    }
-
-    const name1=$("h2h-name-1").value.trim()||"Team 1";
-    const name2=$("h2h-name-2").value.trim()||"Team 2";
-
-    $("h2h-status").textContent=
-        `Simulating a five-inning game between ${name1} (${grade1}) and ${name2} (${grade2})...`;
-
-    const game=simulateHeadToHead(grade1,grade2);
-
-    const winner=game.scores[0]>game.scores[1]?name1:name2;
-
-    const inningHeaders=game.innings[0].map((_,i)=>
-        `<th>${i+1}</th>`
-    ).join("");
-
-    const row1=game.innings[0].map(r=>
-        `<td>${r}</td>`
-    ).join("");
-
-    const row2=game.innings[1].map(r=>
-        `<td>${r}</td>`
-    ).join("");
-
-    const explanation=game.mercyRule
-        ?`Game ended early due to the 20-run mercy rule after ${game.totalInnings} ${game.totalInnings===1?"inning":"innings"}.`
-        :game.extraInnings>0
-            ?`Game went ${game.totalInnings} innings, including ${game.extraInnings} extra ${game.extraInnings===1?"inning":"innings"}.`
-            :"Final after five innings.";
-
-    $("h2h-output").innerHTML=`
-
-        <div class="h2h-scoreboard">
-
-            <div>
-                <div class="h2h-team-name">${escapeHTML(name1)}</div>
-                <div class="h2h-team-score">${game.scores[0]}</div>
-                <div class="h2h-details">Grade: ${grade1}/100</div>
-            </div>
-
-            <div class="h2h-divider">FINAL</div>
-
-            <div>
-                <div class="h2h-team-name">${escapeHTML(name2)}</div>
-                <div class="h2h-team-score">${game.scores[1]}</div>
-                <div class="h2h-details">Grade: ${grade2}/100</div>
-            </div>
-
-        </div>
-
-        <div class="h2h-winner">
-            ${escapeHTML(winner)} WIN
-        </div>
-
-        <div class="h2h-details">
-            ${escapeHTML(explanation)}
-        </div>
-
-        <table class="h2h-line-score">
-
-            <thead>
-                <tr>
-                    <th>Team</th>
-                    ${inningHeaders}
-                    <th>R</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <tr>
-                    <td>${escapeHTML(name1)}</td>
-                    ${row1}
-                    <td>${game.scores[0]}</td>
-                </tr>
-
-                <tr>
-                    <td>${escapeHTML(name2)}</td>
-                    ${row2}
-                    <td>${game.scores[1]}</td>
-                </tr>
-
-            </tbody>
-
-        </table>
-
-        <div class="h2h-actions">
-            <button class="primary" id="h2h-rematch">
-                Rematch
-            </button>
-        </div>
-
-    `;
-
-    $("h2h-status").textContent=
-        `Matchup complete: ${name1} (${grade1}) vs. ${name2} (${grade2}).`;
-
-    $("h2h-rematch").addEventListener("click",runHeadToHead);
-
-}
-
-// --------------------------------------------------
-// HEAD-TO-HEAD PANEL MARKUP
-// --------------------------------------------------
-
-function headToHeadMarkup(){
-
-    return `
-        <div class="h2h-panel hidden" id="head-to-head-panel"></div>
-    `;
-
-}
-
-// --------------------------------------------------
-// RESULTS PAGE
-// --------------------------------------------------
-
 function showResults(){
-
-    const grade=calculateGrade();
-    const wins=simulate(grade);
-    const playoff=playoffResult(wins,grade);
-
-    const result={grade,wins,playoff};
-
-    $("draft").classList.add("hidden");
-    $("results").classList.remove("hidden");
-    $("game-heading").classList.add("hidden");
-
-    $("results").innerHTML=`
-
-        <div class="results-head">
-
-            <div class="eyebrow">
-                MY DREAM ROSTER RESULTS
-            </div>
-
-            <div class="record">
-                ${wins}-${20-wins}
-            </div>
-
-            <div class="playoff">
-                ${escapeHTML(playoff)}
-            </div>
-
-        </div>
-
-        <div class="result-grid">
-
-            <div>
-
-                <div class="eyebrow">
-                    STARTING LINEUP
-                </div>
-
-                <table class="roster-table">
-
-                    <thead>
-                        <tr>
-                            <th>Spot</th>
-                            <th>Player</th>
-                            <th>Cost</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        ${state.roster.slice(0,5).map(e=>`
-
-                            <tr>
-                                <td class="role">
-                                    ${escapeHTML(e.slot)}
-                                </td>
-
-                                <td>
-                                    ${escapeHTML(e.player.name)}
-                                    <br>
-                                    <span style="color:#777;font-size:.7rem">
-                                        ${escapeHTML(statLine(e.player))}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    ${e.cost===0?"Free":`$${e.cost}`}
-                                </td>
-                            </tr>
-
-                        `).join("")}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <div>
-
-                <div class="eyebrow">
-                    PITCHING STAFF
-                </div>
-
-                <table class="roster-table">
-
-                    <thead>
-                        <tr>
-                            <th>Role</th>
-                            <th>Player</th>
-                            <th>Cost</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        ${state.roster.slice(5).map(e=>`
-
-                            <tr>
-                                <td class="role">
-                                    ${escapeHTML(e.slot)}
-                                </td>
-
-                                <td>
-                                    ${escapeHTML(e.player.name)}
-                                    <br>
-                                    <span style="color:#777;font-size:.7rem">
-                                        ${escapeHTML(statLine(e.player))}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    ${e.cost===0?"Free":`$${e.cost}`}
-                                </td>
-                            </tr>
-
-                        `).join("")}
-
-                    </tbody>
-
-                </table>
-
-                <div class="notice" style="margin-top:9px">
-                    ${grade}<span style="font-size:0.75rem">/100</span>
-                </div>
-
-                <div class="notice" style="margin-top:9px">
-                    Spent: $${state.totalBudget-state.budget} of $${state.totalBudget} · Remaining: $${state.budget}
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="result-actions">
-
-            <button class="secondary" id="copy-result">
-                Copy Link
-            </button>
-
-            <button class="secondary" id="new-draft">
-                Draft Again
-            </button>
-
-            <button class="primary" id="head-to-head">
-                Head-to-Head
-            </button>
-
-        </div>
-
-        ${headToHeadMarkup()}
-
-        <div class="result-foot">
-            BWBL Roster Builder · Built from live BWBL career statistics
-        </div>
-
-    `;
-
-    const url=makeShareURL(result);
-
-    $("copy-result").addEventListener("click",()=>{
-        copyURL(url);
-    });
-
-    $("new-draft").addEventListener("click",resetDraft);
-
-    $("head-to-head").addEventListener("click",showHeadToHead);
-
+ const grade=calculateGrade(),wins=simulate(grade),playoff=playoffResult(wins,grade),result={grade,wins,playoff};
+ $("draft").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
+ $("results").innerHTML=`<div class="results-head"><div class="eyebrow">MY DREAM ROSTER RESULTS</div><div class="grade">${grade}<span style="font-size:1.3rem">/100</span></div><div class="record">${wins}-${20-wins}</div><div class="playoff">${escapeHTML(playoff)}</div></div>${resultTables(state.roster)}<div class="notice" style="text-align:center">Spent: $${(state.budgetBonusClaimed?25:15)-state.budget} of $${state.budgetBonusClaimed?25:15} · Remaining: $${state.budget}</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Built from live BWBL career statistics</div>`;
+ const url=makeShareURL(result);addResultActions(url,false);
 }
-
-// --------------------------------------------------
-// RESET DRAFT
-// --------------------------------------------------
-
-function resetDraft(){
-
-    state.round=0;
-    state.budget=15;
-    state.totalBudget=15;
-    state.budgetStreak=0;
-    state.budgetBonusClaimed=false;
-    state.roster=[];
-    state.seenPlayers=new Set();
-
-    $("results").classList.add("hidden");
-    $("game-heading").classList.remove("hidden");
-    $("draft").classList.remove("hidden");
-
-    $("draft-notice").textContent=
-        "Each player appears only once during your draft. Career longevity is heavily weighted when ranking players.";
-
-    renderRound();
-
-}
-
-// --------------------------------------------------
-// SHARED RESULT VIEW
-// --------------------------------------------------
-
+function resetDraft(){state.round=0;state.budget=15;state.roster=[];state.seenPlayers=new Set();state.budgetStreak=0;state.budgetBonusClaimed=false;$("budget-button").innerHTML='Budget: <strong id="budget-left">$15</strong> left';$("draft-notice").textContent="Each player appears only once during your draft. Career longevity is heavily weighted when ranking players.";$("results").classList.add("hidden");$("game-heading").classList.remove("hidden");$("draft").classList.remove("hidden");renderRound()}
 function showSharedResult(){
-
-    try{
-
-        const token=new URLSearchParams(
-            location.search
-        ).get("result");
-
-        if(!token)return false;
-
-        const base=token
-            .replace(/-/g,"+")
-            .replace(/_/g,"/");
-
-        const padded=base+
-            "=".repeat((4-base.length%4)%4);
-
-        const binary=atob(padded);
-
-        const bytes=Uint8Array.from(
-            binary,c=>c.charCodeAt(0)
-        );
-
-        const data=JSON.parse(
-            new TextDecoder().decode(bytes)
-        );
-
-        if(
-            data.v!==2||
-            !Array.isArray(data.r)||
-            data.r.length!==8
-        ){
-            return false;
-        }
-
-        if(
-            !Number.isFinite(data.g)||
-            data.g<0||
-            data.g>100||
-            !Number.isFinite(data.w)||
-            data.w<0||
-            data.w>20
-        ){
-            return false;
-        }
-
-        $("loading").classList.add("hidden");
-        $("results").classList.remove("hidden");
-        $("game-heading").classList.add("hidden");
-
-        $("results").innerHTML=`
-
-            <div class="results-head">
-
-                <div class="eyebrow">
-                    SHARED BWBL FRANCHISE
-                </div>
-
-                <div class="grade">
-                    ${data.g}<span style="font-size:1.6rem">/100</span>
-                </div>
-
-                <div class="record">
-                    ${data.w}-${20-data.w}
-                </div>
-
-                <div class="playoff">
-                    ${escapeHTML(data.p||"")}
-                </div>
-
-            </div>
-
-            <div class="result-grid">
-
-                <div>
-
-                    <div class="eyebrow">
-                        STARTING LINEUP
-                    </div>
-
-                    <table class="roster-table">
-
-                        <thead>
-                            <tr>
-                                <th>Spot</th>
-                                <th>Player</th>
-                                <th>Cost</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            ${data.r.slice(0,5).map(e=>`
-
-                                <tr>
-                                    <td class="role">
-                                        ${escapeHTML(e.s)}
-                                    </td>
-
-                                    <td>
-                                        ${escapeHTML(e.n)}
-                                        <br>
-                                        <span style="color:#777;font-size:.7rem">
-                                            ${escapeHTML(e.l||"")}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        ${e.c===0?"Free":`$${e.c}`}
-                                    </td>
-                                </tr>
-
-                            `).join("")}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <div>
-
-                    <div class="eyebrow">
-                        PITCHING STAFF
-                    </div>
-
-                    <table class="roster-table">
-
-                        <thead>
-                            <tr>
-                                <th>Role</th>
-                                <th>Player</th>
-                                <th>Cost</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            ${data.r.slice(5).map(e=>`
-
-                                <tr>
-                                    <td class="role">
-                                        ${escapeHTML(e.s)}
-                                    </td>
-
-                                    <td>
-                                        ${escapeHTML(e.n)}
-                                        <br>
-                                        <span style="color:#777;font-size:.7rem">
-                                            ${escapeHTML(e.l||"")}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        ${e.c===0?"Free":`$${e.c}`}
-                                    </td>
-                                </tr>
-
-                            `).join("")}
-
-                        </tbody>
-
-                    </table>
-
-                    <div class="notice">
-                        Draft cost: $${num(data.b)} of $${num(data.tb)||15}
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="result-actions">
-
-                <button class="primary" id="new-draft">
-                    Build Your Own Roster
-                </button>
-
-                <button class="secondary" id="head-to-head">
-                    Head-to-Head
-                </button>
-
-            </div>
-
-            ${headToHeadMarkup()}
-
-            <div class="result-foot">
-                BWBL Roster Builder · Live BWBL career statistics
-            </div>
-
-        `;
-
-        $("new-draft").addEventListener("click",()=>{
-
-            history.replaceState(
-                null,
-                "",
-                location.pathname
-            );
-
-            location.reload();
-
-        });
-
-        $("head-to-head").addEventListener("click",showHeadToHead);
-
-        return true;
-
-    }catch(e){
-
-        return false;
-
-    }
-
+ try{
+  const token=new URLSearchParams(location.search).get("result");if(!token)return false;
+  const base=token.replace(/-/g,"+").replace(/_/g,"/"),padded=base+"=".repeat((4-base.length%4)%4),binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
+  if(data.v!==2||!Array.isArray(data.r)||data.r.length!==8||!Number.isFinite(data.g)||data.g<0||data.g>100||!Number.isFinite(data.w)||data.w<0||data.w>20)return false;
+  $("loading").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
+  $("results").innerHTML=`<div class="results-head"><div class="eyebrow">SHARED BWBL FRANCHISE</div><div class="grade">${data.g}<span style="font-size:1.3rem">/100</span></div><div class="record">${data.w}-${20-data.w}</div><div class="playoff">${escapeHTML(data.p||"")}</div></div>${resultTables(data.r,true)}<div class="notice" style="text-align:center">Draft cost: $${num(data.b)} of $15</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Live BWBL career statistics</div>`;
+  addResultActions("",true);return true;
+ }catch(e){return false}
 }
+// The budget button only awards the bonus after 15 uninterrupted clicks.
+$("budget-button").addEventListener("click",()=>{
+ if(state.budgetBonusClaimed)return;
+ state.budgetStreak++;
+ if(state.budgetStreak>=15){state.budget+=10;state.budgetBonusClaimed=true;$("budget-left").textContent=`$${state.budget}`;$("draft-notice").textContent="Easter egg unlocked! You earned an extra $10 for your budget."}
+});
+document.addEventListener("click",e=>{if(!e.target.closest("#budget-button"))state.budgetStreak=0});
 
-// --------------------------------------------------
-// INITIALIZE
-// --------------------------------------------------
-
+// Screenshot OCR: screenshots from the BWBL results page show the grade as
+// a small "X/100" label below the pitching staff, not necessarily in the header.
+async function prepareOCRImage(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.max(2,Math.min(3,1800/Math.max(bitmap.width,bitmap.height)));
+ const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
+ for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=gray>180?255:gray<110?0:gray;d[i]=d[i+1]=d[i+2]=v}
+ ctx.putImageData(img,0,0);return canvas;
+}
+function extractGrade(text){
+ const normalized=text.replace(/[|]/g,"1").replace(/[oO]/g,"0").replace(/\s+/g," ");
+ const patterns=[
+  /(?:^|\D)(100|[1-9]?\d)\s*\/\s*100(?:\D|$)/g,
+  /(?:^|\D)(100|[1-9]?\d)\s*\/\s*1\s*0\s*0(?:\D|$)/g
+ ];
+ const found=[];
+ for(const re of patterns){let m;while((m=re.exec(normalized))!==null){const n=Number(m[1]);if(n>=0&&n<=100)found.push(n)}}
+ if(!found.length)return null;
+ // If OCR sees another incidental fraction, choose the grade closest to the
+ // expected location/order by preferring a valid X/100 token near the end.
+ return found[found.length-1];
+}
+async function readScreenshotGrade(file){
+ if(!window.Tesseract)throw new Error("The screenshot reader could not load. Check your internet connection and try again.");
+ const canvas=await prepareOCRImage(file);
+ const attempts=[];
+ const configs=[
+  {tessedit_pageseg_mode:11,tessedit_char_whitelist:"0123456789/ "},
+  {tessedit_pageseg_mode:6,tessedit_char_whitelist:"0123456789/ "}
+ ];
+ for(const config of configs){
+  const result=await Tesseract.recognize(canvas,"eng",{logger:()=>{},...config});
+  const grade=extractGrade(result.data.text||"");
+  if(grade!==null)attempts.push(grade);
+ }
+ if(!attempts.length)throw new Error("I couldn't confidently find the X/100 team grade in that image. Please upload the full BWBL results screenshot, without cropping out the grade.");
+ return attempts[0];
+}
+function poisson(lambda){
+ const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random()}while(p>limit);return k-1;
+}
+function simulateFiveInningGame(gradeA,gradeB){
+ const diff=gradeA-gradeB,avg=(gradeA+gradeB)/2;
+ // Runs per inning stay in a believable range; grade gaps create a real edge
+ // without making every game a blowout.
+ const base=.48+(avg/100)*.48;
+ const edge=clamp(diff*.008,-.58,.58);
+ const rates=[clamp(base+edge,.12,1.35),clamp(base-edge,.12,1.35)];
+ const runs=[0,0],lines=[[],[]];let innings=0,mercy=false;
+ for(let inning=1;inning<=5;inning++){
+  innings=inning;
+  for(let team=0;team<2;team++){const scored=poisson(rates[team]);lines[team].push(scored);runs[team]+=scored}
+  if(inning>=3&&Math.abs(runs[0]-runs[1])>=20){mercy=true;break}
+ }
+ // A tied five-inning game continues one inning at a time until decided.
+ while(runs[0]===runs[1]){
+  innings++;for(let team=0;team<2;team++){const scored=poisson(rates[team]);lines[team].push(scored);runs[team]+=scored}
+  if(innings>30){const winner=Math.random()<.5?0:1;runs[winner]++;lines[winner][lines[winner].length-1]++}
+ }
+ return {runs,lines,innings,mercy};
+}
+function showHeadToHead(){
+ let panel=$("head-to-head-panel");
+ if(panel){panel.classList.toggle("hidden");return}
+ panel=document.createElement("section");panel.id="head-to-head-panel";panel.className="h2h-panel";
+ panel.innerHTML=`<h2>HEAD-TO-HEAD</h2><p class="notice" style="margin-top:0">Upload the two full BWBL roster results screenshots. The reader automatically finds each team's grade, including the small X/100 label beneath the pitching staff.</p>
+ <div class="h2h-upload-grid">
+  <div class="h2h-upload"><label for="team-a-image">Team 1 screenshot</label><input id="team-a-image" type="file" accept="image/*"></div>
+  <div class="h2h-upload"><label for="team-b-image">Team 2 screenshot</label><input id="team-b-image" type="file" accept="image/*"></div>
+ </div>
+ <div class="h2h-status" id="h2h-status">Select both screenshots to simulate a five-inning game. A 20-run lead triggers the mercy rule; tied games go to extra innings.</div>
+ <div class="result-actions"><button class="primary" id="simulate-h2h" type="button">Simulate Game</button></div>
+ <div id="h2h-output"></div>`;
+ $("results").append(panel);
+ $("simulate-h2h").addEventListener("click",runHeadToHead);
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function runHeadToHead(){
+ const a=$("team-a-image").files[0],b=$("team-b-image").files[0],status=$("h2h-status"),button=$("simulate-h2h"),output=$("h2h-output");
+ if(!a||!b){status.textContent="Please choose both team screenshots.";return}
+ button.disabled=true;button.textContent="Reading Screenshots...";output.innerHTML="";
+ try{
+  status.textContent="Reading both results screenshots. This can take a few seconds...";
+  const [gradeA,gradeB]=await Promise.all([readScreenshotGrade(a),readScreenshotGrade(b)]);
+  const game=simulateFiveInningGame(gradeA,gradeB),winner=game.runs[0]>game.runs[1]?"Team 1":"Team 2";
+  status.textContent=`Team 1 grade: ${gradeA}/100 · Team 2 grade: ${gradeB}/100`;
+  const max=game.innings;
+  const headers=Array.from({length:max},(_,i)=>`<th>${i+1}</th>`).join("");
+  const row=(team,i)=>`<tr><td><strong>${team}</strong></td>${Array.from({length:max},(_,j)=>`<td>${game.lines[i][j]??"-"}</td>`).join("")}<td><strong>${game.runs[i]}</strong></td></tr>`;
+  output.innerHTML=`<div class="h2h-scoreboard"><div><div class="h2h-team-name">TEAM 1 · ${gradeA}/100</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">TEAM 2 · ${gradeB}/100</div><div class="h2h-team-score">${game.runs[1]}</div></div></div>
+  <div class="h2h-winner">${winner} wins!</div>
+  <div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div>
+  <table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row("Team 1",0)}${row("Team 2",1)}</tbody></table>
+  <div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
+  $("rematch-h2h").addEventListener("click",()=>{const g=simulateFiveInningGame(gradeA,gradeB);renderRematch(g,gradeA,gradeB)});
+ }catch(e){status.textContent=e.message||"The screenshots could not be read. Please try clearer, full-page screenshots."}
+ finally{button.disabled=false;button.textContent="Simulate Game"}
+}
+function renderRematch(game,gradeA,gradeB){
+ const output=$("h2h-output"),winner=game.runs[0]>game.runs[1]?"Team 1":"Team 2",max=game.innings,headers=Array.from({length:max},(_,i)=>`<th>${i+1}</th>`).join("");
+ const row=(team,i)=>`<tr><td><strong>${team}</strong></td>${Array.from({length:max},(_,j)=>`<td>${game.lines[i][j]??"-"}</td>`).join("")}<td><strong>${game.runs[i]}</strong></td></tr>`;
+ output.innerHTML=`<div class="h2h-scoreboard"><div><div class="h2h-team-name">TEAM 1 · ${gradeA}/100</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">TEAM 2 · ${gradeB}/100</div><div class="h2h-team-score">${game.runs[1]}</div></div></div><div class="h2h-winner">${winner} wins!</div><div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div><table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row("Team 1",0)}${row("Team 2",1)}</tbody></table><div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
+ $("rematch-h2h").addEventListener("click",()=>renderRematch(simulateFiveInningGame(gradeA,gradeB),gradeA,gradeB));
+}
 async function init(){
-
-    if(showSharedResult()){
-        return;
-    }
-
-    try{
-
-        await loadData();
-
-        buildScoreCache();
-
-        $("loading").classList.add("hidden");
-        $("draft").classList.remove("hidden");
-
-        renderRound();
-
-    }catch(e){
-
-        $("loading").classList.add("hidden");
-        $("error").classList.remove("hidden");
-
-        $("error").innerHTML=`
-
-            <strong>Couldn't load live BWBL stats.</strong>
-
-            <br>
-
-            ${escapeHTML(e.message)}
-
-            <br><br>
-
-            Make sure the Google Sheet is published or viewable to anyone with the link, then refresh this page.
-
-        `;
-
-    }
-
+ if(showSharedResult())return;
+ try{await loadData();buildScoreCache();$("loading").classList.add("hidden");$("draft").classList.remove("hidden");renderRound()}
+ catch(e){$("loading").classList.add("hidden");$("error").classList.remove("hidden");$("error").innerHTML=`<strong>Couldn't load live BWBL stats.</strong><br>${escapeHTML(e.message)}<br><br>Make sure the Google Sheet is published or viewable to anyone with the link, then refresh this page.`}
 }
-
 init();
-
 })();
 </script>
-
 <script>
-fetch('footer.html')
-    .then(r=>r.text())
-    .then(data=>{
-        document.getElementById('footer-container').innerHTML=data;
-    })
-    .catch(()=>{});
-
-function toggleMenu(){
-    document.getElementById("dropdown-nav")?.classList.toggle("show");
-}
+fetch('footer.html').then(r=>r.text()).then(data=>{document.getElementById('footer-container').innerHTML=data}).catch(()=>{});
+function toggleMenu(){document.getElementById("dropdown-nav")?.classList.toggle("show")}
 </script>
-
-<script
-    data-goatcounter="https://bwbl.goatcounter.com/count"
-    async
-    src="//gc.zgo.at/count.js">
-</script>
-
+<script data-goatcounter="https://bwbl.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
