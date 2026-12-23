@@ -1449,10 +1449,6 @@ function showResults(){
                 MY DREAM ROSTER RESULTS
             </div>
 
-            <div class="grade">
-                ${grade}<span style="font-size:0.75rem">/100</span>
-            </div>
-
             <div class="record">
                 ${wins}-${20-wins}
             </div>
@@ -1554,6 +1550,10 @@ function showResults(){
                     </tbody>
 
                 </table>
+
+                <div class="grade">
+                ${grade}<span style="font-size:0.75rem">/100</span>
+                </div>
 
                 <div class="notice" style="margin-top:9px">
                     Spent: $${state.totalBudget-state.budget} of $${state.totalBudget} · Remaining: $${state.budget}
