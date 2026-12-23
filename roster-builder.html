@@ -50,7 +50,7 @@ button{font:inherit}
 .loading{text-align:center;padding:35px 15px;color:#555}
 .error{background:#fff0f0;border:1px solid #e8bcbc;color:#8c1717;padding:14px;border-radius:9px;line-height:1.45}
 .results-head{text-align:center;margin-bottom:12px}
-.grade{font-family:"Bebas Neue",sans-serif;font-size:3rem;line-height:1;color:#c9141b;margin:5px 0}
+.grade-caption{margin:7px 0 0 50%;text-align:right;padding-right:4px;color:#888;font-size:.76rem;font-weight:600;letter-spacing:.2px}.grade-caption strong{font-weight:600;color:#777}
 .record{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:1px}
 .playoff{font-family:"Bebas Neue",sans-serif;font-size:2rem;letter-spacing:1.5px;font-weight:400;color:#155c8d;margin:8px 0 4px;line-height:1.1}
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
@@ -80,7 +80,7 @@ button{font:inherit}
 #footer-container{margin-top:35px}
 @media(max-width:760px){.options{grid-template-columns:repeat(2,minmax(0,1fr))}.player-option:last-child{grid-column:span 2}.roster-strip{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:1fr 1fr;gap:7px}.page-wrap{width:94%}.results-head{margin-bottom:5px}.results .roster-table th,.roster-table td{padding:5px 3px}.roster-table{font-size:.7rem}.roster-table th{font-size:.58rem}.result-actions{margin-top:10px}.result-foot{margin-top:7px}}
 @media(max-width:600px){.h2h-upload-grid{grid-template-columns:1fr}.h2h-team-score{font-size:2.8rem}}
-@media(max-width:420px){.options{gap:7px}.player-option{padding:10px 9px}.player-name{font-size:.86rem}.player-stat{font-size:.74rem}.panel{padding:13px}.grade{font-size:2.7rem}.record{font-size:2rem}.roster-table{font-size:.74rem}}
+@media(max-width:420px){.options{gap:7px}.player-option{padding:10px 9px}.player-name{font-size:.86rem}.player-stat{font-size:.74rem}.panel{padding:13px}.grade-caption{margin-left:50%;font-size:.7rem}.record{font-size:2rem}.roster-table{font-size:.74rem}}
 @media print{body{background:#fff}.page-wrap{width:100%;margin:0}.panel{box-shadow:none}.result-actions,#footer-container,header,nav{display:none!important}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1009184751283570" crossorigin="anonymous"></script>
@@ -261,7 +261,7 @@ function addResultActions(url,shared=false){
 function showResults(){
  const grade=calculateGrade(),wins=simulate(grade),playoff=playoffResult(wins,grade),result={grade,wins,playoff};
  $("draft").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
- $("results").innerHTML=`<div class="results-head"><div class="eyebrow">MY DREAM ROSTER RESULTS</div><div class="grade">${grade}<span style="font-size:1.3rem">/100</span></div><div class="record">${wins}-${20-wins}</div><div class="playoff">${escapeHTML(playoff)}</div></div>${resultTables(state.roster)}<div class="notice" style="text-align:center">Spent: $${(state.budgetBonusClaimed?25:15)-state.budget} of $${state.budgetBonusClaimed?25:15} · Remaining: $${state.budget}</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Built from live BWBL career statistics</div>`;
+ $("results").innerHTML=`<div class="results-head"><div class="eyebrow">MY DREAM ROSTER RESULTS</div><div class="record">${wins}-${20-wins}</div><div class="playoff">${escapeHTML(playoff)}</div></div>${resultTables(state.roster)}<div class="grade-caption">Team grade: <strong>${grade}/100</strong></div><div class="notice" style="text-align:center">Spent: $${(state.budgetBonusClaimed?25:15)-state.budget} of $${state.budgetBonusClaimed?25:15} · Remaining: $${state.budget}</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Built from live BWBL career statistics</div>`;
  const url=makeShareURL(result);addResultActions(url,false);
 }
 function resetDraft(){state.round=0;state.budget=15;state.roster=[];state.seenPlayers=new Set();state.budgetStreak=0;state.budgetBonusClaimed=false;$("budget-button").innerHTML='Budget: <strong id="budget-left">$15</strong> left';$("draft-notice").textContent="Each player appears only once during your draft. Career longevity is heavily weighted when ranking players.";$("results").classList.add("hidden");$("game-heading").classList.remove("hidden");$("draft").classList.remove("hidden");renderRound()}
@@ -271,7 +271,7 @@ function showSharedResult(){
   const base=token.replace(/-/g,"+").replace(/_/g,"/"),padded=base+"=".repeat((4-base.length%4)%4),binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
   if(data.v!==2||!Array.isArray(data.r)||data.r.length!==8||!Number.isFinite(data.g)||data.g<0||data.g>100||!Number.isFinite(data.w)||data.w<0||data.w>20)return false;
   $("loading").classList.add("hidden");$("results").classList.remove("hidden");$("game-heading").classList.add("hidden");
-  $("results").innerHTML=`<div class="results-head"><div class="eyebrow">SHARED BWBL FRANCHISE</div><div class="grade">${data.g}<span style="font-size:1.3rem">/100</span></div><div class="record">${data.w}-${20-data.w}</div><div class="playoff">${escapeHTML(data.p||"")}</div></div>${resultTables(data.r,true)}<div class="notice" style="text-align:center">Draft cost: $${num(data.b)} of $15</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Live BWBL career statistics</div>`;
+  $("results").innerHTML=`<div class="results-head"><div class="eyebrow">SHARED BWBL FRANCHISE</div><div class="record">${data.w}-${20-data.w}</div><div class="playoff">${escapeHTML(data.p||"")}</div></div>${resultTables(data.r,true)}<div class="grade-caption">Team grade: <strong>${data.g}/100</strong></div><div class="notice" style="text-align:center">Draft cost: $${num(data.b)} of $15</div><div class="result-actions"></div><div class="result-foot">BWBL Roster Builder · Live BWBL career statistics</div>`;
   addResultActions("",true);return true;
  }catch(e){return false}
 }
@@ -283,45 +283,87 @@ $("budget-button").addEventListener("click",()=>{
 });
 document.addEventListener("click",e=>{if(!e.target.closest("#budget-button"))state.budgetStreak=0});
 
-// Screenshot OCR: screenshots from the BWBL results page show the grade as
-// a small "X/100" label below the pitching staff, not necessarily in the header.
-async function prepareOCRImage(file){
- const bitmap=await createImageBitmap(file);
- const scale=Math.max(2,Math.min(3,1800/Math.max(bitmap.width,bitmap.height)));
- const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
- const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
- const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
- for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=gray>180?255:gray<110?0:gray;d[i]=d[i+1]=d[i+2]=v}
- ctx.putImageData(img,0,0);return canvas;
+// Screenshot OCR supports both full-page BWBL results and tightly cropped
+// screenshots of the grade itself. It scans multiple regions and image treatments.
+function canvasCrop(source,x,y,w,h,scale=2){
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ c.getContext("2d").drawImage(source,x,y,w,h,0,0,c.width,c.height);return c;
 }
-function extractGrade(text){
- const normalized=text.replace(/[|]/g,"1").replace(/[oO]/g,"0").replace(/\s+/g," ");
- const patterns=[
-  /(?:^|\D)(100|[1-9]?\d)\s*\/\s*100(?:\D|$)/g,
-  /(?:^|\D)(100|[1-9]?\d)\s*\/\s*1\s*0\s*0(?:\D|$)/g
- ];
- const found=[];
- for(const re of patterns){let m;while((m=re.exec(normalized))!==null){const n=Number(m[1]);if(n>=0&&n<=100)found.push(n)}}
- if(!found.length)return null;
- // If OCR sees another incidental fraction, choose the grade closest to the
- // expected location/order by preferring a valid X/100 token near the end.
- return found[found.length-1];
+async function loadScreenshotCanvas(file){
+ if(!file||!file.type.startsWith("image/"))throw new Error("Please choose an image screenshot for each team.");
+ const bitmap=await createImageBitmap(file);const maxSide=2200,scale=Math.min(3,maxSide/Math.max(bitmap.width,bitmap.height));
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
+ c.getContext("2d").drawImage(bitmap,0,0,c.width,c.height);return c;
+}
+function makeThresholdVariant(source,mode){
+ const c=document.createElement("canvas");c.width=source.width;c.height=source.height;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(source,0,0);
+ const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i],g=d[i+1],b=d[i+2],gray=.299*r+.587*g+.114*b;
+  let v;
+  if(mode==="red")v=(r>105&&r>g*1.35&&r>b*1.25)?0:255;
+  else if(mode==="dark")v=gray<175?0:255;
+  else v=gray<205?0:255;
+  d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+ }
+ ctx.putImageData(im,0,0);return c;
+}
+function extractGradeCandidates(text){
+ const t=String(text||"").replace(/[|]/g,"/").replace(/[oOQ]/g,"0").replace(/[Il]/g,"1").replace(/[\n\r]+/g," ").replace(/\s+/g," ");
+ const found=[];let m;
+ const re=/\b(100|\d{1,2})\s*[\/\\]\s*(100|1\s*0\s*0)\b/g;
+ while((m=re.exec(t))!==null){const n=Number(m[1]);if(n>=0&&n<=100)found.push(n)}
+ // OCR occasionally separates the slash into its own token.
+ const re2=/\b(100|\d{1,2})\s+\/\s*(100|1\s*0\s*0)\b/g;
+ while((m=re2.exec(t))!==null){const n=Number(m[1]);if(n>=0&&n<=100)found.push(n)}
+ return found;
+}
+async function recognizeRegion(canvas){
+ const results=[];
+ for(const psm of [11,6,7]){
+  try{
+   const r=await Tesseract.recognize(canvas,"eng",{logger:()=>{},tessedit_pageseg_mode:psm,tessedit_char_whitelist:"0123456789/\\|OoIl "});
+   results.push(...extractGradeCandidates(r.data.text));
+  }catch(e){}
+  if(results.length)break;
+ }
+ return results;
 }
 async function readScreenshotGrade(file){
- if(!window.Tesseract)throw new Error("The screenshot reader could not load. Check your internet connection and try again.");
- const canvas=await prepareOCRImage(file);
- const attempts=[];
- const configs=[
-  {tessedit_pageseg_mode:11,tessedit_char_whitelist:"0123456789/ "},
-  {tessedit_pageseg_mode:6,tessedit_char_whitelist:"0123456789/ "}
- ];
- for(const config of configs){
-  const result=await Tesseract.recognize(canvas,"eng",{logger:()=>{},...config});
-  const grade=extractGrade(result.data.text||"");
-  if(grade!==null)attempts.push(grade);
+ if(!window.Tesseract)throw new Error("The screenshot reader did not load. Refresh the page and try again.");
+ const base=await loadScreenshotCanvas(file),w=base.width,h=base.height;
+ const regions=[base];
+ // The roster grade appears below the pitching table on full results pages.
+ // The other crops handle mobile captures and close-ups of the grade.
+ regions.push(canvasCrop(base,Math.round(w*.30),Math.round(h*.18),Math.round(w*.70),Math.round(h*.78),2));
+ regions.push(canvasCrop(base,Math.round(w*.05),Math.round(h*.05),Math.round(w*.90),Math.round(h*.55),2));
+ regions.push(canvasCrop(base,Math.round(w*.12),Math.round(h*.20),Math.round(w*.76),Math.round(h*.75),2));
+ const candidates=[];
+ for(const region of regions){
+  for(const mode of ["original","dark","light"]){
+   const variant=mode==="original"?region:makeThresholdVariant(region,mode==="dark"?"dark":"light");
+   candidates.push(...await recognizeRegion(variant));
+   if(candidates.length)break;
+  }
+  if(candidates.length)break;
  }
- if(!attempts.length)throw new Error("I couldn't confidently find the X/100 team grade in that image. Please upload the full BWBL results screenshot, without cropping out the grade.");
- return attempts[0];
+ // If the grade is red (as in the close-up format), isolate red lettering
+ // and run OCR on that mask as a final targeted pass.
+ if(!candidates.length){
+  const red=makeThresholdVariant(base,"red");
+  candidates.push(...await recognizeRegion(red));
+  if(!candidates.length){
+   const imageData=red.getContext("2d").getImageData(0,0,red.width,red.height).data;
+   let minX=red.width,minY=red.height,maxX=-1,maxY=-1;
+   for(let y=0;y<red.height;y+=2)for(let x=0;x<red.width;x+=2){const i=(y*red.width+x)*4;if(imageData[i]<30){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}}
+   if(maxX>minX&&maxY>minY){const crop=canvasCrop(red,minX,minY,maxX-minX+1,maxY-minY+1,2);candidates.push(...await recognizeRegion(crop))}
+  }
+ }
+ if(!candidates.length)throw new Error("I couldn't read a clear X/100 grade. Please upload the full results screenshot or a close-up that includes the complete grade.");
+ // Multiple passes should agree. Use the most frequent result; ties use the
+ // first recognized value, rather than guessing from unrelated screenshot text.
+ const counts=new Map();candidates.forEach(n=>counts.set(n,(counts.get(n)||0)+1));
+ return [...counts.entries()].sort((a,b)=>b[1]-a[1])[0][0];
 }
 function poisson(lambda){
  const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random()}while(p>limit);return k-1;
