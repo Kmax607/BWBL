@@ -312,7 +312,21 @@ function teamRatingsFromRoster(roster){
 }
 function teamPowerFromRoster(roster){
  const ratings=teamRatingsFromRoster(roster);
- return clamp(Math.round((ratings.offense+ratings.ace+ratings.reliever+ratings.closer)/4),1,100);
+ return clamp(Math.round(teamOverallRating(ratings)),1,100);
+}
+// Pitching contribution follows the actual game usage: ace 60%, reliever 20%,
+// closer 20%. Offense and pitching each account for half of overall team strength.
+function teamOverallRating(ratings){
+ const pitching=ratings.ace*.6+ratings.reliever*.2+ratings.closer*.2;
+ return ratings.offense*.5+pitching*.5;
+}
+function teamStrengthSummary(ratings){
+ return {offense:ratings.offense,pitching:Math.round(ratings.ace*.6+ratings.reliever*.2+ratings.closer*.2),overall:Math.round(teamOverallRating(ratings))};
+}
+function projectedWinProbability(teamA,teamB){
+ // A 10-point overall rating advantage projects to roughly a 70% win chance.
+ const gap=teamOverallRating(teamA.ratings)-teamOverallRating(teamB.ratings);
+ return 1/(1+Math.exp(-gap/12));
 }
 function validTeamRatings(r){
  return !!r&&[r.offense,r.ace,r.reliever,r.closer].every(v=>Number.isFinite(v)&&v>=1&&v<=100);
@@ -359,8 +373,8 @@ async function copyTeamCode(shared=false){
 }
 function renderTeamPreview(team,label){
  const rows=(entries,kind)=>`<table><thead><tr><th>${kind}</th><th>Player</th><th>Stats</th><th>Rating</th></tr></thead><tbody>${entries.map(p=>`<tr><td><strong>${escapeHTML(p.slot)}</strong></td><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.stats||"")}</td><td><strong>${Number.isFinite(p.rating)?p.rating:"—"}/100</strong></td></tr>`).join("")}</tbody></table>`;
- const r=team.ratings;
- return `<div class="h2h-roster"><h3>${escapeHTML(label)}</h3>${rows(team.roster.slice(0,5),"Spot")}${rows(team.roster.slice(5),"Role")}<div class="h2h-rating-summary"><strong>Offense:</strong> ${r.offense} &nbsp; <strong>Ace:</strong> ${r.ace} &nbsp; <strong>Reliever:</strong> ${r.reliever} &nbsp; <strong>Closer:</strong> ${r.closer}</div></div>`;
+ const r=team.ratings,summary=teamStrengthSummary(r);
+ return `<div class="h2h-roster"><h3>${escapeHTML(label)}</h3>${rows(team.roster.slice(0,5),"Spot")}${rows(team.roster.slice(5),"Role")}<div class="h2h-rating-summary"><strong>Offense:</strong> ${r.offense} &nbsp; <strong>Ace:</strong> ${r.ace} &nbsp; <strong>Reliever:</strong> ${r.reliever} &nbsp; <strong>Closer:</strong> ${r.closer}<br><strong>Pitching:</strong> ${summary.pitching} &nbsp; <strong>Overall Team Rating:</strong> ${summary.overall}/100</div></div>`;
 }
 function showHeadToHead(){
  let panel=$("head-to-head-panel");if(panel){panel.classList.toggle("hidden");return}
@@ -398,20 +412,22 @@ function loadHeadToHeadTeams(){
   const names=getHeadToHeadNames();
   preview.innerHTML=`<div class="h2h-rosters">${renderTeamPreview(a,names[0])}${renderTeamPreview(b,names[1])}</div><div class="result-actions"><button class="primary" id="play-h2h" type="button">Simulate Game</button></div>`;
   $("play-h2h").addEventListener("click",()=>playHeadToHeadGame(false));
-  status.textContent="Both rosters loaded successfully. Player ratings use a 50/50 split between role-specific performance and career longevity. Review the ratings, then simulate the game.";
+  const probability=projectedWinProbability(a,b),namesText=`${names[0]}: ${Math.round(probability*100)}% · ${names[1]}: ${Math.round((1-probability)*100)}%`;
+  status.textContent=`Both rosters loaded. Projected win chance: ${namesText}. Overall rating weights offense 50%, ace 30%, reliever 10%, and closer 10%.`;
  }catch(e){loadedHeadToHeadTeams=null;status.textContent=e.message}
 }
 function poisson(lambda){const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random()}while(p>limit);return k-1}
-function runsForMatchup(offenseRating,pitcherRating){
- // Strongly reward a roster advantage. A 20-point edge creates roughly 3x
- // the scoring expectation; a 40-point edge creates a major mismatch.
- // Similar ratings still produce low-scoring, competitive games.
- const difference=offenseRating-pitcherRating;
- const expectedRuns=.75*Math.exp(difference/18);
- return poisson(clamp(expectedRuns,.025,8));
+function runsForMatchup(offenseRating,pitcherRating,overallAdvantage){
+ // Role matchup remains the primary scoring driver. The overall team-strength
+ // gap adds a smaller second signal so a roster that is better across the board
+ // is consistently favored, without making every game deterministic.
+ const matchupDifference=offenseRating-pitcherRating;
+ const expectedRuns=.62*Math.exp(matchupDifference/25+overallAdvantage/42);
+ return poisson(clamp(expectedRuns,.025,7));
 }
 function simulateFiveInningGame(teamA,teamB){
  const teams=[teamA,teamB],runs=[0,0],lines=[[],[]];let innings=0,mercy=false;
+ const overall=[teamOverallRating(teamA.ratings),teamOverallRating(teamB.ratings)];
  function pitcherFor(teamIndex,inning){
   const ratings=teams[teamIndex].ratings;
   if(inning<=3)return ratings.ace;
@@ -420,8 +436,8 @@ function simulateFiveInningGame(teamA,teamB){
  }
  function playInning(inning){
   // Each team bats once per inning against the opposing team's assigned pitcher.
-  const scoredA=runsForMatchup(teams[0].ratings.offense,pitcherFor(1,inning));
-  const scoredB=runsForMatchup(teams[1].ratings.offense,pitcherFor(0,inning));
+  const scoredA=runsForMatchup(teams[0].ratings.offense,pitcherFor(1,inning),overall[0]-overall[1]);
+  const scoredB=runsForMatchup(teams[1].ratings.offense,pitcherFor(0,inning),overall[1]-overall[0]);
   lines[0].push(scoredA);lines[1].push(scoredB);runs[0]+=scoredA;runs[1]+=scoredB;
  }
  for(let inning=1;inning<=5;inning++){
@@ -442,7 +458,8 @@ function renderHeadToHeadGame(game,teams,series){
  const seriesLeader=seriesWins[0]===seriesWins[1]?"Series tied":`${escapeHTML(names[seriesWins[0]>seriesWins[1]?0:1])} leads the series`;
  const headers=Array.from({length:max},(_,i)=>`<th>${i+1}</th>`).join("");
  const row=i=>`<tr><td><strong>${escapeHTML(names[i])}</strong></td>${Array.from({length:max},(_,j)=>`<td>${game.lines[i][j]??"-"}</td>`).join("")}<td><strong>${game.runs[i]}</strong></td></tr>`;
- $("h2h-output").innerHTML=`<div class="h2h-scoreboard"><div><div class="h2h-team-name">${escapeHTML(names[0])}</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">${escapeHTML(names[1])}</div><div class="h2h-team-score">${game.runs[1]}</div></div></div><div class="h2h-winner">${escapeHTML(winner)} wins!</div><div class="h2h-series"><div class="h2h-series-title">SERIES SCORE</div><div class="h2h-series-score">${escapeHTML(names[0])} <strong>${seriesWins[0]}</strong> - <strong>${seriesWins[1]}</strong> ${escapeHTML(names[1])}</div><div class="h2h-details">${seriesLeader} · ${series.record.games} ${series.record.games===1?"game":"games"} played</div></div><div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div><table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table><div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
+ const projected=projectedWinProbability(teams[0],teams[1]);
+ $("h2h-output").innerHTML=`<div class="h2h-rating-summary" style="text-align:center;margin:8px auto 14px"><strong>Pre-game projection:</strong> ${escapeHTML(names[0])} ${Math.round(projected*100)}% · ${escapeHTML(names[1])} ${Math.round((1-projected)*100)}%</div><div class="h2h-scoreboard"><div><div class="h2h-team-name">${escapeHTML(names[0])}</div><div class="h2h-team-score">${game.runs[0]}</div></div><div class="h2h-vs">FINAL</div><div><div class="h2h-team-name">${escapeHTML(names[1])}</div><div class="h2h-team-score">${game.runs[1]}</div></div></div><div class="h2h-winner">${escapeHTML(winner)} wins!</div><div class="h2h-series"><div class="h2h-series-title">SERIES SCORE</div><div class="h2h-series-score">${escapeHTML(names[0])} <strong>${seriesWins[0]}</strong> - <strong>${seriesWins[1]}</strong> ${escapeHTML(names[1])}</div><div class="h2h-details">${seriesLeader} · ${series.record.games} ${series.record.games===1?"game":"games"} played</div></div><div class="h2h-details">${game.mercy?"Ended early under the 20-run mercy rule.":game.innings>5?`Final after ${game.innings} innings (extra innings).`:"Final after 5 innings."}</div><table class="h2h-line"><thead><tr><th>Team</th>${headers}<th>R</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table><div class="result-actions"><button class="secondary" id="rematch-h2h" type="button">Rematch</button></div>`;
  $("rematch-h2h").addEventListener("click",()=>playHeadToHeadGame(true));
 }
 function playHeadToHeadGame(rematch){
